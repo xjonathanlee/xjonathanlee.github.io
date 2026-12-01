@@ -117,6 +117,10 @@ transition: cubic-bezier(0.175, 0.885, 0.32, 1.275);
     font-family: PPEditorialUltra;
     src: url(PPEditorialNew-Ultrabold.otf);
 }
+@font-face{
+    font-family: CanelaThin;
+    src:url(Canela-Thin.ttf)
+}
 html{
    scroll-behavior: smooth; 
 }
@@ -673,7 +677,7 @@ transition:  .3s ease;
 .imgwrapper{
     display:grid;
     grid-template-columns: 1.25fr 1fr;
-    grid-gap: 2.0rem;
+    grid-gap: 3.0rem;
     align-items: center;
     /* border: 1px solid black; */
 }
@@ -1180,7 +1184,7 @@ opacity:66.66%;
 
 .ftext{
     /* border: 1px solid black; */
-    padding-top: 2.5rem;
+    /* padding-top: 2.5rem; */
     /* color:purple; */
 }
 
