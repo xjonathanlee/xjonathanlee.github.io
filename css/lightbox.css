@@ -52,6 +52,13 @@ body.lb-disable-scrolling {
   background-color: white;
 }
 
+.lb-closeContainer {
+  position: absolute;
+  top: -30px;
+  right: 4px;
+  z-index: 11;
+}
+
 .lb-outerContainer:after {
   content: "";
   display: table;
@@ -181,7 +188,7 @@ body.lb-disable-scrolling {
   color: #999999;
 }
 
-.lb-data .lb-close {
+.lb-close {
   display: block;
   float: right;
   width: 30px;
@@ -197,7 +204,7 @@ body.lb-disable-scrolling {
   transition: opacity 0.2s;
 }
 
-.lb-data .lb-close:hover {
+.lb-close:hover {
   cursor: pointer;
   filter: progid:DXImageTransform.Microsoft.Alpha(Opacity=100);
   opacity: 1;

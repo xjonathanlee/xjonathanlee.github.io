@@ -40,7 +40,7 @@ li {
 }
 
 ol{
-    line-height: 1.7rem;
+    line-height: 1.8rem;
     width:90%;
     /* width:90%;
     letter-spacing: 0.05rem;
@@ -149,7 +149,7 @@ mark{
     /* border: 1px solid black; */
     padding-top: 1rem;
     /* font-size: 1.4rem; */
-    line-height: 1.7rem;
+    line-height: 1.8rem;
     max-width: 35rem;
     /* color:pink; */
 }
@@ -203,7 +203,7 @@ ul {
 .double-paragraph,
 p,
 ul {
-    line-height: 1.7rem;
+    line-height: 1.8rem;
     max-width: 40rem;
     /* letter-spacing: 0.05rem;
     max-width: 40rem; */
@@ -1176,7 +1176,7 @@ opacity:66.66%;
     margin-top:1.85rem; 
     margin-bottom:.25rem;
     margin-left:0rem; 
-    margin-right:2rem;
+    margin-right:0;
 }
 .full-screenimage{
     cursor:url('../img/plus_cursor.png')25 25,auto;
@@ -1192,7 +1192,7 @@ opacity:66.66%;
     padding-top: .7rem;
     font-style:italic;
     font-size: 1.2rem;
-    line-height: 2.0rem;
+    line-height: 1.8rem;
     max-width: 42rem;
 }
 .problem-scope {
@@ -1214,7 +1214,7 @@ opacity:66.66%;
     font-family: helveticaNeueReg;
     font-weight: 400;
     font-size:1.6rem;
-    line-height: 2.2rem;
+    line-height: 1.8rem;
     max-width: 42rem;
     margin:2rem;
     padding-bottom: 2rem;
@@ -1393,6 +1393,7 @@ height:300px;
     }
     .p1image{
     max-width: 45rem;
+    /* line-height: 1.8rem; */
     margin-left: auto;
     margin-right: auto;
     }
