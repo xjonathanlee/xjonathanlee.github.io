@@ -1,22 +1,356 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jonathan Lee - Raincoast Conservation</title>
 
   <link href="css/main.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css?family=Roboto:300,500,700" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css?family=Roboto+Mono:400,700" rel="stylesheet">
+  <link rel="icon" href="img/favicon.ico">
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
   <script src="js/salmon3.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/vanilla-lazyload@17.5.0/dist/lazyload.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-<script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6"></script>
-  <link href="https://fonts.googleapis.com/css?family=Roboto:300,700" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css?family=Roboto+Mono:400,700" rel="stylesheet">
-<script src="js/followcursor.js"></script>
-<link rel="icon" href="img/favicon.ico">
+  <script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6"></script>
+  <script src="js/followcursor.js"></script>
 
+  <style>
+    body {
+      margin: 20px;
+      font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+      color: #111827;
+      background: #ffffff;
+    }
+
+    /* =========================================================
+       LAYOUT SHELL (Side Timeline Menu + Main Content Area)
+       ========================================================= */
+    .experience-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 40px;
+      max-width: 1360px;
+      margin: 48px auto;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .experience-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    /* =========================================================
+       TIMELINE SIDE MENU (Matches Reference Image)
+       ========================================================= */
+    .timeline-nav {
+      position: sticky;
+      top: 40px;
+      padding: 20px 16px;
+      background: #e9eff0; /* Subtle cool mist background like reference */
+      border-radius: 10px;
+    }
+
+    .timeline-list {
+      position: relative;
+      list-style: none;
+      margin: 0;
+      padding: 12px 0;
+    }
+
+    /* Vertical connecting line extending slightly past first and last dots */
+    .timeline-list::before {
+      content: "";
+      position: absolute;
+      left: 11px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #b6c6c9;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 22px;
+    }
+
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-btn {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      text-align: left;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 400;
+      color: #5b7275;
+      cursor: pointer;
+      transition: color 0.18s ease;
+    }
+
+    .timeline-btn:hover {
+      color: #1d3538;
+    }
+
+    /* Hollow circle node (default inactive state) */
+    .timeline-node {
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+      width: 12px;
+      height: 12px;
+      margin-left: 6px; /* Centers 12px circle on the 2px line at left: 11px */
+      border-radius: 50%;
+      background: #e9eff0;
+      border: 2px solid #b6c6c9;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .timeline-btn:hover .timeline-node {
+      border-color: #1d787a;
+    }
+
+    /* Active state (Solid teal dot + bold dark slate text) */
+    .timeline-item.is-active .timeline-btn {
+      color: #182b2d;
+      font-weight: 700;
+    }
+
+    .timeline-item.is-active .timeline-node {
+      background: #1d787a;
+      border-color: #1d787a;
+      transform: scale(1.08);
+    }
+
+    /* Sub-items indented slightly under Scrolly Explainer */
+    .timeline-sublist {
+      list-style: none;
+      margin: 12px 0 4px 0;
+      padding: 0;
+    }
+
+    .timeline-sublist .timeline-item {
+      margin-bottom: 16px;
+    }
+
+    .timeline-sublist .timeline-btn {
+      font-size: 14.5px;
+    }
+
+    /* =========================================================
+       VIEW PANELS (Toggle between Dataviz & Scrolly Explainer)
+       ========================================================= */
+    .view-panel {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .view-panel.is-visible {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Scrolly Explainer Placeholder Cards */
+    .scrolly-step {
+      min-height: 65vh;
+      padding: 32px;
+      margin-bottom: 32px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+
+    .scrolly-step h3 {
+      margin-top: 0;
+      color: #182b2d;
+    }
+
+    /* =========================================================
+       EXISTING PLOT STYLES
+       ========================================================= */
+    #myplot {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    .plot-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .btn-group {
+      display: inline-flex;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #1b4332;
+    }
+
+    .btn-group .plot-btn {
+      border: none;
+      border-right: 1px solid #1b4332;
+      border-radius: 0;
+    }
+
+    .btn-group .plot-btn:last-child {
+      border-right: none;
+    }
+
+    .plot-btn {
+      padding: 6px 12px;
+      border: 1px solid #1b4332;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #1b4332;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .plot-btn:hover {
+      background: #ecfdf5;
+    }
+
+    .plot-btn.is-active {
+      background: #1b4332;
+      color: #ffffff;
+    }
+
+    .plot-btn.is-active.spring-btn {
+      background: #0369a1;
+    }
+
+    .plot-btn.is-active.fall-btn {
+      background: #c2410c;
+    }
+
+    .run-legend {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      font-size: 12px;
+      color: #1f2937;
+    }
+
+    .run-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .shape-spring {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0369a1;
+      display: inline-block;
+    }
+
+    .shape-fall {
+      width: 9px;
+      height: 9px;
+      transform: rotate(45deg);
+      background: #fb923c;
+      border: 2px solid #c2410c;
+      display: inline-block;
+    }
+
+    .shape-season-start {
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 9px solid #111827;
+      display: inline-block;
+    }
+
+    .plot-status {
+      font-size: 12px;
+      color: #374151;
+    }
+
+    #myplot .scale-hover-ring circle,
+    #myplot .scale-hover-ring path {
+      fill: none;
+      stroke: #0f291e;
+      stroke-width: 3px;
+      opacity: 0;
+      pointer-events: all;
+      cursor: pointer;
+      transition: opacity 0.12s ease;
+    }
+
+    #myplot .scale-hover-ring circle:hover,
+    #myplot .scale-hover-ring path:hover {
+      opacity: 1;
+    }
+
+    #myplot [aria-label="x-axis tick label"] text,
+    #myplot .x-axis-tick text {
+      cursor: pointer;
+      transition: fill 0.12s ease, font-weight 0.12s ease;
+    }
+
+    #myplot [aria-label="x-axis tick label"] text:hover,
+    #myplot .x-axis-tick text:hover {
+      fill: #065f46;
+      font-weight: 700;
+    }
+
+    .scale-tooltip {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      background: #111827;
+      color: #f9fafb;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.45;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transform: translate(-50%, -115%);
+      transition: opacity 0.1s ease;
+      white-space: nowrap;
+      z-index: 20;
+    }
+
+    .scale-tooltip .tt-header {
+      font-weight: 600;
+      color: #a7f3d0;
+      margin-bottom: 2px;
+    }
+
+    .tt-reduction {
+      color: #fca5a5;
+      font-weight: 600;
+    }
+
+    .tt-increase {
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+  </style>
 </head>
 
 <body>
@@ -24,134 +358,579 @@
     <a href="index.html" class="nav-item">Home</a>
     <a href="about.html" class="nav-item">About</a>
   </nav>
-      <marquee>This project is currently being updated.</marquee>
-<img class="full-bleed lazy" src="img/lazy-load.jpg" data-src="img/raincoast/salmo2.gif" alt="gif of steveston" width="1080" height="1000">
 
-<!-- Video gif was taken from City of Richmond Video here: https://www.youtube.com/watch?v=pPURgbJsGKY&ab_channel=CityofRichmond -->
-  <section class="main-content">
-    <h1 class="project-title">Raincoast Conservation</h1>
-    <p class="detail-intro">
-      Launched in 1979 Raincoast conservation is a team of scientists and conservationists that strive to safeguard British Columbias most precious ecological resources. I was brought on as a data storyteller to help craft a story that could get more people interested in the challenges of Early spring salmon in the Fraser River.
-    </p>
-
-    <div class="sub-content-group">
-      <ul class="sub-content-item">
-        <li><em>Roles:</em>Visual Design, Art Direction, Archival Research, Research Creation</li>
-        <li><em>Tools:</em> Adobe Illustrator, Adobe Photoshop, Observable, Excel, Javascript, HTML + CSS,Svelte</li>
-        <li><em>Year:</em> 2023</li>
-      </ul>
-      <ul class="sub-content-item">
-        <li><em>Context:</em> Client Internship (7 weeks)</li>
-         <li><em>Deliverables:</em> <a href="img/raincoast/Scalable_Salmon1.svg"> Data Visualization</a> , <a href="https://salmon.raincoast.org/01/">Scrolly-telling website</a></li>
-      </ul>
+  <section class="p-intro">
+    <h1 class="project-title">RiverRunners</h1>
+    <div class="p-wrapper">
+      <div class="p-hero">
+        <h4>INFO</h4>
+        <p class="detail-intro">Moving past tired “horse people” tropes, this documentary series follows five equestrian trainers to offer an unvarnished, contemporary look at equine management and culture.</p>
+      </div>
+      <div class="p-hero">
+        <h4>CONTEXT</h4>
+        <p class="detail-intro">
+          In 1968, R. Venturi, Scott Brown, and Izenour brought a Yale studio to the Las Vegas Strip, producing Learning from Las Vegas—a seminal record that reshaped architecture and product design by studying the vernacular on its own terms. This palimpsestic archive applies that same ethnographic lens to equestrian culture. By adopting the candid, unvarnished interview style of the 1968 study, this project strips away tired equine tropes and allows stable masters to speak for themselves.
+        </p>
+      </div>
     </div>
 
-    <h2>Problem</h2>
+    <h4>PROJECT STATS:</h4>
+    <div class="sub-content-group">
+      <ul class="sub-content-item">
+        <li><em>Year:</em> 2026</li>
+        <li><em>Roles:</em> Visual Design, User Interface Design, User Heuristic Designer, Audio Recording</li>
+        <li><em>Tools:</em> Adobe Illustrator, Adobe Photoshop, Figma, Adobe Premiere, Davinci Resolve</li>
+      </ul>
+      <ul class="sub-content-item">
+        <li><em>Context:</em> Microsite, 5 videos</li>
+        <li><em>Deliverables:</em> <a href="https://xjonathanlee.github.io/riverrunnerindex.html">Microsite</a></li>
+      </ul>
+    </div>
+  </section>
 
-    <p>How can we tell the 40 year decline and collaspe of Fraser River Chinook?</p>
+  <section class="main-content">
+    <h2>Problem</h2>
+    <p>How can we tell the 40 year decline and collapse of Fraser River Chinook?</p>
 
     <h2>Design Process</h2>
-    <p>Beginning with the data set, we were keen on exploring a visually expressive way to tell information to lay-persons passionate about British Columbias unique aquatic ecosystems. Given Salmon is an economic driver and a unique resource of BC 86% of lay people are concerned about the declining salmon stocks in BC, with a further 48% are concerned about hatcheries and farmed salmon (PSF,2022).  </p>
-<!-- https://psf.ca/salmon/#:~:text=restore%20Pacific%20salmon.-,Hatcheries,concerned%20with%20hatcheries%20(48%25). -->
-    <p>After discussion my team knew we needed an expressive way to tell the story of 40 years of decline without sounding cliche, looking at historical precedence and touch-stones that could ground an experience in nostalgia and fact.
-    </p>
+    <p>Beginning with the data set, we were keen on exploring a visually expressive way to tell information to lay-persons passionate about British Columbia's unique aquatic ecosystems. Given Salmon is an economic driver and a unique resource of BC, 86% of lay people are concerned about the declining salmon stocks in BC, with a further 48% concerned about hatcheries and farmed salmon (PSF, 2022).</p>
+    <p>After discussion my team knew we needed an expressive way to tell the story of 40 years of decline without sounding cliche, looking at historical precedence and touch-stones that could ground an experience in nostalgia and fact.</p>
+    <p>Final Presentation can be found <a href="img/raincoast/presentation_merged.pdf">here</a>.</p>
 
-    <p> Final Presentation can be found<a href="img/raincoast/presentation_merged.pdf"> here</a>.</p>
-
-    <h2> Designing for the User </h2>
-    <p>
-      I proposed a two fold solution that allowed the data to tell an emerging story, coupled with a narrative that could help illustrate the strong historical ties to the salmon trade the Albion Fisheries had.  
-    </p>
-
+    <h2>Designing for the User</h2>
+    <p>I proposed a two-fold solution that allowed the data to tell an emerging story, coupled with a narrative that could help illustrate the strong historical ties to the salmon trade the Albion Fisheries had.</p>
     <ol>
-      <li> A microsite that used "scrolly-telling".</li>
-      <li> A data visual that could explain decline accurately.</li>
+      <li>A microsite that used "scrolly-telling".</li>
+      <li>A data visual that could explain decline accurately.</li>
     </ol>
-
-    <p>
-     During our research we uncovered salmon conservation stories and efforts from the government using structured data from the Albion Test Fisheries. Traditionally the data formatted was compiled by PDF by week, making extraction of the data messy and hard to parse across a large time frame. Fortunately, we were granted access to the DFO database server to create a tidy CSV. 
-    </p>
+    <p>During our research we uncovered salmon conservation stories and efforts from the government using structured data from the Albion Test Fisheries. Traditionally the data formatted was compiled by PDF by week, making extraction of the data messy and hard to parse across a large time frame. Fortunately, we were granted access to the DFO database server to create a tidy CSV.</p>
 
     <h2>Visual Impact</h2>
+    <p>The visualization and narrative content helps Raincoast stand out in a crowd of papers and figures by crafting a unique data driven graphic and narrative storytelling experience that is aligned with scientific rigour expected from a conservation group.</p>
+    <p>The result is a narrative piece and a data driven visualization that uses empathy and history to help connect research and narratives visually, resulting in a lower barrier to entry and increasing access to knowledge.</p>
 
-    <p>The visualization and narrative content helps Raincoast stand out in a crowd of papers and figures by crafting a unique data driven graphic and narrative story telling experience that is aligned with scientific rigour expected from a conservation group.</p>
-    
-    <p>The result is a narrative piece and a data driven visualization that uses empathy and history to help connect research and narratives visually. Resulting in an lower barrier to entry and increasing access to knowledge.</p>
-<!-- Maybe an abstract image here or a gif that shows interaction? -->
     <h2>Interaction</h2>
-
     <p>By allowing users to pace themselves, one can look at the content as a way to inform users without overwhelming them. Given a high level overhead combined with a reflection section that drives home intent across different levels of media (mixing article and scroll interactions), we can ensure users adopt and process the message we are telling them instead of mindlessly scrolling.</p>
-    <!-- Research of Mood Flow Diagram -->
-  
-    
-    <h2>Data Visualization</h2>
-    
+
+    <h2>Data Visualization &amp; Scrolly Explainer</h2>
     <p>Initially the salmon team wanted a data visualization that illustrated the decline of S4 Fraser River Chinook over the span of the Albion Test Fishery running.</p>
-    <!-- Salmon Skin books -->
-    <img class="within-content-double lazy" src="img/lazy-load.jpg" data-src="img/raincoast/sd_1.jpg" alt="a moodboard of chinook salmon"/>
+
+    <img class="within-content-double lazy" src="img/lazy-load.jpg" data-src="img/raincoast/sd_1.jpg" alt="a moodboard of chinook salmon" />
     <p class="annotate">Chinook Salmon abstracted looks kinda neat.</p>
-    <p>Archival research informed me of different ways I could express the data as an abstracted form, instead of using "just fish". Inspired by the salmon skin books from the 1920's (conviniently found in an associates attic)</p>
-    <!-- Scale wall at the Cannery | Scale Wall vector | Scale Wall Abstracted -->
-    <img class="within-content lazy" src="img/lazy-load.jpg" data-src="img/raincoast/abstraction_1.png" alt="different ways to display data"/>
 
-    <p> By abstracting a "walls of scales" we begin to see a story unfold across 42 years of the Albion test fishery. Patterns begin to emerge as we look at data holistically instead of just individually. From this </p>
+    <p>Archival research informed me of different ways I could express the data as an abstracted form, instead of using "just fish". Inspired by the salmon skin books from the 1920's (conveniently found in an associate's attic).</p>
 
-    <p>You can interact with a modified version of the graph below:</p>
+    <img class="within-content lazy" src="img/lazy-load.jpg" data-src="img/raincoast/abstraction_1.png" alt="different ways to display data" />
+    <p>By abstracting a "walls of scales" we begin to see a story unfold across 42 years of the Albion test fishery. Patterns begin to emerge as we look at data holistically instead of just individually.</p>
 
-    <!-- Embed interactive Graph Here Bubble Matrix + interactivity -->
-    <div id="myplot"></div>
+    <!-- =========================================================
+         INTERACTIVE TOGGLE WORKSPACE (Side Timeline + Views)
+         ========================================================= -->
+    <div class="experience-layout" id="interactive-workspace">
+      <!-- Vertical Timeline Side Menu -->
+      <aside class="timeline-nav" aria-label="Interactive View Switcher">
+        <ul class="timeline-list">
+          <!-- Mode 1: Data Visualization -->
+          <li class="timeline-item is-active" data-nav-id="view-dataviz">
+            <button type="button" class="timeline-btn" data-target-view="view-dataviz">
+              <span class="timeline-node"></span>
+              <span>Data Visualization</span>
+            </button>
+          </li>
+
+          <!-- Mode 2: Scrolly Explainer & Sub-chapters -->
+          <li class="timeline-item" data-nav-id="view-scrolly">
+            <button type="button" class="timeline-btn" data-target-view="view-scrolly" data-scroll-to="chapter-watersheds">
+              <span class="timeline-node"></span>
+              <span>Scrolly Explainer</span>
+            </button>
+
+            <ul class="timeline-sublist">
+              <li class="timeline-item" data-nav-id="chapter-watersheds">
+                <button type="button" class="timeline-btn" data-target-view="view-scrolly" data-scroll-to="chapter-watersheds">
+                  <span class="timeline-node"></span>
+                  <span>A river of watersheds</span>
+                </button>
+              </li>
+              <li class="timeline-item" data-nav-id="chapter-chinook">
+                <button type="button" class="timeline-btn" data-target-view="view-scrolly" data-scroll-to="chapter-chinook">
+                  <span class="timeline-node"></span>
+                  <span>Meet the Chinook</span>
+                </button>
+              </li>
+              <li class="timeline-item" data-nav-id="chapter-climb">
+                <button type="button" class="timeline-btn" data-target-view="view-scrolly" data-scroll-to="chapter-climb">
+                  <span class="timeline-node"></span>
+                  <span>Built for the climb</span>
+                </button>
+              </li>
+              <li class="timeline-item" data-nav-id="chapter-albion">
+                <button type="button" class="timeline-btn" data-target-view="view-scrolly" data-scroll-to="chapter-albion">
+                  <span class="timeline-node"></span>
+                  <span>Forty years at Albion</span>
+                </button>
+              </li>
+              <li class="timeline-item" data-nav-id="chapter-ghost">
+                <button type="button" class="timeline-btn" data-target-view="view-scrolly" data-scroll-to="chapter-ghost">
+                  <span class="timeline-node"></span>
+                  <span>Ghost streams</span>
+                </button>
+              </li>
+              <li class="timeline-item" data-nav-id="chapter-whales">
+                <button type="button" class="timeline-btn" data-target-view="view-scrolly" data-scroll-to="chapter-whales">
+                  <span class="timeline-node"></span>
+                  <span>What the whales lose</span>
+                </button>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </aside>
+
+      <!-- Main Content Container -->
+      <div class="experience-views">
+        <!-- VIEW 1: INTERACTIVE DATA VISUALIZATION -->
+        <div id="view-dataviz" class="view-panel is-visible">
+          <p>You can interact with a modified version of the graph below:</p>
+          <div id="myplot">
+            <div class="plot-toolbar">
+              <div class="btn-group" role="group" aria-label="Chinook run filter">
+                <button id="btn-run-all" class="plot-btn is-active" type="button">All Runs</button>
+                <button id="btn-run-spring" class="plot-btn spring-btn" type="button">Spring</button>
+                <button id="btn-run-fall" class="plot-btn fall-btn" type="button">Fall</button>
+              </div>
+
+              <button id="btn-top-months" class="plot-btn" type="button">
+                Highlight Top Productive Months
+              </button>
+
+              <div class="run-legend">
+                <span class="run-swatch"><span class="shape-spring"></span>Spring (Circle)</span>
+                <span class="run-swatch"><span class="shape-fall"></span>Fall (Diamond)</span>
+                <span class="run-swatch"><span class="shape-season-start"></span>Season Start (APRIL.1)</span>
+              </div>
+
+              <span id="plot-status" class="plot-status"></span>
+            </div>
+            <div id="chart-mount"></div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: SCROLLY EXPLAINER SECTIONS -->
+        <div id="view-scrolly" class="view-panel">
+          <article id="chapter-watersheds" class="scrolly-step">
+            <h3>A river of watersheds</h3>
+            <p>Replace this placeholder with your scrollytelling narrative and sticky visuals exploring the Fraser River basin and its interconnected tributaries.</p>
+          </article>
+
+          <article id="chapter-chinook" class="scrolly-step">
+            <h3>Meet the Chinook</h3>
+            <p>Introduce Spring and Fall Chinook populations, their life cycles, and why S4 Fraser River Chinook are ecologically distinct.</p>
+          </article>
+
+          <article id="chapter-climb" class="scrolly-step">
+            <h3>Built for the climb</h3>
+            <p>Detail the upstream migration journey, energy reserves, and seasonal timing windows across April through October.</p>
+          </article>
+
+          <article id="chapter-albion" class="scrolly-step">
+            <h3>Forty years at Albion</h3>
+            <p>Walk through 42 years of standardized Catch Per Unit Effort (CPUE) test fishery data collected at Albion.</p>
+          </article>
+
+          <article id="chapter-ghost" class="scrolly-step">
+            <h3>Ghost streams</h3>
+            <p>Highlight spawning tributaries where historical abundance has collapsed below detectable thresholds.</p>
+          </article>
+
+          <article id="chapter-whales" class="scrolly-step">
+            <h3>What the whales lose</h3>
+            <p>Connect Chinook stock decline directly to Southern Resident Killer Whales and broader coastal ecosystem impacts.</p>
+          </article>
+        </div>
+      </div>
+    </div>
 
     <h2>Putting it all Together</h2>
-    <p> The initial implementation ran into many problems... cheifly among them being an extremely slow loading speed (at 36.6 seconds!). With this in mind (and 4 monthes after my internship ended) I wanted to expand on this project and give it the pizazz that it truly deserved. Peeking under the hood, I noticed that the video was among the things causing a loading problem, even at a reduced downsampled rate the loading times were atrocious.</p>
+    <p>The initial implementation ran into many problems... chiefly among them being an extremely slow loading speed (at 36.6 seconds!). With this in mind (and 4 months after my internship ended) I wanted to expand on this project and give it the pizazz that it truly deserved. Peeking under the hood, I noticed that the video was among the things causing a loading problem, even at a reduced downsampled rate the loading times were atrocious.</p>
 
-    <!-- <img class="within-content lazy" src="img/lazy-load.jpg" data-src="img/raincoast/abstraction_1.png" alt="different ways to display data"/> -->
-
-    <p> I wanted to restructure the website to allow for a better flow, but more importantly I wanted to reduce the lag time between sections, and maybe in the background add a few more interactive components that could enhance the reader's experience. The current iteration although sleek on my computer, failed to meet my recently honed knowledge of good / clean UX and content strategy.</p>
+    <p>I wanted to restructure the website to allow for a better flow, but more importantly I wanted to reduce the lag time between sections, and maybe in the background add a few more interactive components that could enhance the reader's experience. The current iteration although sleek on my computer, failed to meet my recently honed knowledge of good / clean UX and content strategy.</p>
 
     <p>Looking at how other articles were structured I realized mine relied on the video to do heavy lifting, to reduce this I came up with a different type of plan in order to mitigate these loading problems. Breaking up the video into chunks would allow more efficient loading, but also allocating some resources to interactive elements would also help guide users. In order to do this though I would need to access the original unpruned version of the script, or barring that create a new script that would be a suitable article length.</p>
 
-    <!-- <img class="within-content lazy" src="img/lazy-load.jpg" data-src="img/raincoast/abstraction_1.png" alt="different ways to display data"/> 
-    <p class="annotate">A look on structure across multiple sites</p>
-    -->
-
     <h2>Scroll Points and Point points</h2>
+    <p>Accessing the script was the easy part, after cross referencing the factoids and the pacing, I decided to gather more information that could play with the flexibility of an article. Using the script as a guide I found additional data...</p>
 
-    <p> Accessing the script was the easy part, after cross referencing the factoids and the pacing, I decided to gather more information that could play with the flexibility of an article. Using the script as a guide I found additional data... 
-
-    <h2> Reflection </h2>
+    <h2>Reflection</h2>
     <p>A project that challenged my abilities to synthesize data and craft a compelling narrative through cue based visuals. I learned how to better craft stories through orientating data in space, but also to provide a backdrop to greater issues facing salmon conservation.</p>
     <br>
 
-   <div class="footer-grid">
-    <a  class="footerproject footer-col1" href="semalt.html">&larr; SIAR </a>
-    <a  class="footerproject footer-col2" href="makePretty.html"> makePretty &rarr;</a>
-
-</div>
+    <div class="footer-grid">
+      <a class="footerproject footer-col1" href="semalt.html">&larr; SIAR</a>
+      <a class="footerproject footer-col2" href="makePretty.html">makePretty &rarr;</a>
+    </div>
   </section>
-  <script src="js/lazyload.js"></script>
-</body>
-  <script type="module">
 
-const plot = Plot.plot({
-  marks:[
-    Plot.cell(salmon3,{
-      x:"YEAR",
-      y:"MONTH",
-      fill:"CPUEVALUER",
-      inset:0,
-      stroke:"grey",
-      title: d=> `${d.YEAR} , ${d.MONTH} : ${d.CPUEVALUER}`
-    })
-  ],
-  x:{tickRotate:90,interval:1},
-  y:{domain:["APRIL.1","APRIL.2","MAY.1","MAY.2","JUNE.1","JUNE.2","JULY.1","JULY.2","AUG.1","AUG.2","SEPT.1","SEPT.2","OCT.1","OCT.2"]},
-  color:{scheme:"YlGn",type:"linear",legend:true},
-  grid:true,
-  marginLeft: 50,
-  height:600,
-  marginBottom:100,
-  width:1000
-});
-const div = document.querySelector("#myplot");
-div.append(plot);
-</script>
+  <script src="js/lazyload.js"></script>
+
+  <!-- =========================================================
+       SIDE MENU TOGGLE & SCROLL-SPY CONTROLLER
+       ========================================================= -->
+  <script>
+    (function () {
+      const navItems = document.querySelectorAll(".timeline-item");
+      const navButtons = document.querySelectorAll(".timeline-btn");
+      const viewPanels = document.querySelectorAll(".view-panel");
+      const scrollySteps = document.querySelectorAll(".scrolly-step");
+
+      let activeView = "view-dataviz";
+
+      function setActiveNav(navId) {
+        navItems.forEach(item => {
+          item.classList.toggle("is-active", item.dataset.navId === navId);
+        });
+      }
+
+      function switchView(targetViewId, scrollTargetId = null) {
+        activeView = targetViewId;
+
+        viewPanels.forEach(panel => {
+          panel.classList.toggle("is-visible", panel.id === targetViewId);
+        });
+
+        if (targetViewId === "view-dataviz") {
+          setActiveNav("view-dataviz");
+        } else {
+          const targetChapter = scrollTargetId || "chapter-watersheds";
+          setActiveNav(targetChapter);
+
+          if (scrollTargetId) {
+            const el = document.getElementById(scrollTargetId);
+            if (el) {
+              el.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }
+        }
+      }
+
+      navButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetView = btn.dataset.targetView;
+          const scrollTo = btn.dataset.scrollTo || null;
+          switchView(targetView, scrollTo);
+        });
+      });
+
+      // Automatically highlight active scrolly chapter as the user scrolls
+      const observer = new IntersectionObserver(
+        entries => {
+          if (activeView !== "view-scrolly") return;
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              setActiveNav(entry.target.id);
+            }
+          });
+        },
+        {
+          rootMargin: "-25% 0px -55% 0px",
+          threshold: 0
+        }
+      );
+
+      scrollySteps.forEach(step => observer.observe(step));
+    })();
+  </script>
+
+  <!-- =========================================================
+       OBSERVABLE PLOT RENDERER
+       ========================================================= -->
+  <script type="module">
+    import * as PlotModule from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm";
+    const Plot = window.Plot ?? PlotModule;
+
+    const rawData = window.salmon3 ?? (typeof salmon3 !== "undefined" ? salmon3 : null);
+    const container = document.querySelector("#myplot");
+    const mount = document.querySelector("#chart-mount");
+    const btnRunAll = document.querySelector("#btn-run-all");
+    const btnRunSpring = document.querySelector("#btn-run-spring");
+    const btnRunFall = document.querySelector("#btn-run-fall");
+    const btnTopMonths = document.querySelector("#btn-top-months");
+    const statusEl = document.querySelector("#plot-status");
+
+    const MIN_CPUE_THRESHOLD = 0.2;
+    const SEASON_START_MONTH = "APRIL.1";
+    const SPRING_MONTHS = new Set(["APRIL.1", "APRIL.2", "MAY.1", "MAY.2", "JUNE.1", "JUNE.2"]);
+
+    function getRun(d) {
+      if (d.RUN === "spring" || d.RUN === "fall") return d.RUN;
+      return SPRING_MONTHS.has(d.MONTH) ? "spring" : "fall";
+    }
+
+    if (!Array.isArray(rawData) || rawData.length === 0) {
+      statusEl.textContent = "Error: salmon3 data not found. Check that js/salmon3.js is loaded.";
+      console.error("salmon3 is missing or empty:", rawData);
+    } else {
+      const months = [
+        "APRIL.1", "APRIL.2", "MAY.1", "MAY.2", "JUNE.1", "JUNE.2",
+        "JULY.1", "JULY.2", "AUG.1", "AUG.2", "SEPT.1", "SEPT.2", "OCT.1", "OCT.2"
+      ];
+
+      const monthSums = new Map();
+      const monthCounts = new Map();
+      const yearlyTotals = new Map();
+
+      for (const row of rawData) {
+        const yr = Number(row.YEAR);
+        const val = Number(row.CPUEVALUER);
+        if (!Number.isNaN(val) && months.includes(row.MONTH)) {
+          monthSums.set(row.MONTH, (monthSums.get(row.MONTH) ?? 0) + val);
+          monthCounts.set(row.MONTH, (monthCounts.get(row.MONTH) ?? 0) + 1);
+        }
+        if (!Number.isNaN(yr) && !Number.isNaN(val)) {
+          yearlyTotals.set(yr, (yearlyTotals.get(yr) ?? 0) + val);
+        }
+      }
+
+      const monthAverages = months.map(m => ({
+        month: m,
+        index: months.indexOf(m),
+        avg: (monthSums.get(m) ?? 0) / Math.max(1, monthCounts.get(m) ?? 1)
+      }));
+
+      const TOP_N_MONTHS = 3;
+      const topMonths = [...monthAverages]
+        .sort((a, b) => b.avg - a.avg)
+        .slice(0, TOP_N_MONTHS)
+        .sort((a, b) => a.index - b.index);
+
+      const topMonthSet = new Set(topMonths.map(m => m.month));
+
+      const sortedYears = [...yearlyTotals.keys()].sort((a, b) => a - b);
+      const seasonStartData = sortedYears.map(yr => ({
+        YEAR: yr,
+        MONTH: SEASON_START_MONTH
+      }));
+
+      const yearStats = new Map();
+      for (const yr of sortedYears) {
+        const current = yearlyTotals.get(yr);
+        const hasPrev = yearlyTotals.has(yr - 1);
+        const prev = hasPrev ? yearlyTotals.get(yr - 1) : null;
+        const delta = hasPrev ? current - prev : null;
+        const reduction = delta !== null && delta < 0 ? Math.abs(delta) : 0;
+        const pctChange = hasPrev && prev !== 0 ? ((current - prev) / prev) * 100 : null;
+        yearStats.set(yr, { yr, current, prev, delta, reduction, pctChange, hasPrev });
+      }
+
+      const baseValidRows = rawData
+        .filter(d => {
+          const val = Number(d.CPUEVALUER);
+          return !Number.isNaN(val) && val >= MIN_CPUE_THRESHOLD;
+        })
+        .map(d => ({ ...d, _run: getRun(d) }));
+
+      const slotRuns = new Map();
+      for (const row of baseValidRows) {
+        const key = `${row.YEAR}|${row.MONTH}`;
+        if (!slotRuns.has(key)) slotRuns.set(key, new Set());
+        slotRuns.get(key).add(row._run);
+      }
+
+      let runFilter = "all";
+      let highlightTopMonths = false;
+
+      const tooltip = document.createElement("div");
+      tooltip.className = "scale-tooltip";
+      container.append(tooltip);
+
+      function positionTooltip(event) {
+        const rect = container.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        tooltip.style.left = `${x}px`;
+        tooltip.style.top = `${y}px`;
+        tooltip.style.transform = y < 70 ? "translate(-50%, 20%)" : "translate(-50%, -115%)";
+      }
+
+      const xPos = d => Number(d.YEAR) + (months.indexOf(d.MONTH) % 2 === 1 ? 0.5 : 0);
+      const SIDE_BY_SIDE_PX = 9;
+
+      function getVisibleData() {
+        const filtered = runFilter === "all"
+          ? baseValidRows
+          : baseValidRows.filter(d => d._run === runFilter);
+
+        return filtered
+          .map(row => {
+            const key = `${row.YEAR}|${row.MONTH}`;
+            const runsInSlot = slotRuns.get(key);
+            const isConcurrent = runFilter === "all" && runsInSlot && runsInSlot.has("spring") && runsInSlot.has("fall");
+            const dx = !isConcurrent ? 0 : row._run === "spring" ? -SIDE_BY_SIDE_PX : SIDE_BY_SIDE_PX;
+            return { ...row, _isConcurrent: isConcurrent, _dx: dx };
+          })
+          .sort((a, b) => months.indexOf(a.MONTH) - months.indexOf(b.MONTH));
+      }
+
+      function render() {
+        const visibleData = getVisibleData();
+
+        const marks = [
+          Plot.dot(seasonStartData, {
+            x: d => d.YEAR - 0.35,
+            y: "MONTH",
+            symbol: "triangle",
+            fill: "#111827",
+            stroke: "#111827",
+            strokeWidth: 1,
+            r: 6
+          }),
+          Plot.dot(visibleData, {
+            x: xPos,
+            y: "MONTH",
+            dx: d => d._dx,
+            symbol: d => (d._run === "spring" ? "circle" : "diamond"),
+            r: d => Number(d.CPUEVALUER),
+            fill: d => Number(d.CPUEVALUER),
+            fillOpacity: highlightTopMonths ? d => (topMonthSet.has(d.MONTH) ? 1 : 0.22) : 0.92,
+            stroke: d => {
+              if (highlightTopMonths && topMonthSet.has(d.MONTH)) return "#b45309";
+              return d._run === "spring" ? "#0369a1" : "#c2410c";
+            },
+            strokeWidth: d => {
+              if (highlightTopMonths && topMonthSet.has(d.MONTH)) return 2.75;
+              return d._run === "fall" ? 2.25 : 2;
+            }
+          }),
+          Plot.dot(visibleData, {
+            className: "scale-hover-ring",
+            x: xPos,
+            y: "MONTH",
+            dx: d => d._dx,
+            symbol: d => (d._run === "spring" ? "circle" : "diamond"),
+            r: d => Number(d.CPUEVALUER),
+            fill: "transparent",
+            stroke: "none"
+          })
+        ];
+
+        const plot = Plot.plot({
+          marks,
+          r: { type: "sqrt", domain: [MIN_CPUE_THRESHOLD, 5.2], range: [5, 22] },
+          x: {
+            domain: [sortedYears[0] - 0.6, sortedYears[sortedYears.length - 1] + 1],
+            tickRotate: 90,
+            interval: 1,
+            tickFormat: "d"
+          },
+          y: { domain: months },
+          color: { scheme: "YlGn", type: "linear", legend: true },
+          grid: false,
+          marginLeft: 60,
+          marginBottom: 100,
+          width: 1000,
+          height: 600
+        });
+
+        const rings = plot.querySelectorAll(".scale-hover-ring circle, .scale-hover-ring path");
+        rings.forEach((el, i) => {
+          if (el.tagName.toLowerCase() === "circle") {
+            const baseR = parseFloat(el.getAttribute("r"));
+            if (!Number.isNaN(baseR)) el.setAttribute("r", baseR + 4);
+          } else {
+            el.style.transformBox = "fill-box";
+            el.style.transformOrigin = "center";
+            el.style.transform = "scale(1.22)";
+          }
+
+          const d = visibleData[i];
+          if (!d) return;
+
+          el.addEventListener("pointerenter", event => {
+            const runLabel = d._run === "spring" ? "Spring Chinook" : "Fall Chinook";
+            tooltip.innerHTML = `
+              <div class="tt-header">${d.YEAR} — ${d.MONTH} (${runLabel})</div>
+              <div>CPUE Value: <strong>${d.CPUEVALUER}</strong>${d._isConcurrent ? " <em>(Concurrent)</em>" : ""}</div>
+            `;
+            positionTooltip(event);
+            tooltip.style.opacity = "1";
+          });
+          el.addEventListener("pointermove", positionTooltip);
+          el.addEventListener("pointerleave", () => {
+            tooltip.style.opacity = "0";
+          });
+        });
+
+        const xTickTexts = plot.querySelectorAll('g[aria-label="x-axis tick label"] text, g[aria-label="x-axis"] .tick text');
+        xTickTexts.forEach(textEl => {
+          const yr = Number(textEl.textContent?.trim());
+          const stat = yearStats.get(yr);
+          if (!stat) return;
+
+          textEl.addEventListener("pointerenter", event => {
+            let bodyHtml;
+            if (!stat.hasPrev) {
+              bodyHtml = `
+                <div>Annual CPUE Total: <strong>${stat.current.toFixed(2)}</strong></div>
+                <div>Estimated Reduction vs. ${yr - 1}: <em>No prior year data</em></div>
+              `;
+            } else if (stat.delta < 0) {
+              const pctText = stat.pctChange !== null ? ` (${stat.pctChange.toFixed(1)}%)` : "";
+              bodyHtml = `
+                <div>Annual CPUE Total: <strong>${stat.current.toFixed(2)}</strong> vs. ${stat.prev.toFixed(2)} (${yr - 1})</div>
+                <div>Estimated CPUE Reduction: <span class="tt-reduction">-${stat.reduction.toFixed(2)}${pctText}</span></div>
+              `;
+            } else {
+              const pctText = stat.pctChange !== null ? ` (+${stat.pctChange.toFixed(1)}%)` : "";
+              bodyHtml = `
+                <div>Annual CPUE Total: <strong>${stat.current.toFixed(2)}</strong> vs. ${stat.prev.toFixed(2)} (${yr - 1})</div>
+                <div>Estimated CPUE Reduction: <span>0.00</span> <span class="tt-increase">(+${stat.delta.toFixed(2)}${pctText} increase)</span></div>
+              `;
+            }
+
+            tooltip.innerHTML = `<div class="tt-header">Year ${yr}</div>${bodyHtml}`;
+            positionTooltip(event);
+            tooltip.style.opacity = "1";
+          });
+          textEl.addEventListener("pointermove", positionTooltip);
+          textEl.addEventListener("pointerleave", () => {
+            tooltip.style.opacity = "0";
+          });
+        });
+
+        mount.replaceChildren(plot);
+
+        btnRunAll.classList.toggle("is-active", runFilter === "all");
+        btnRunSpring.classList.toggle("is-active", runFilter === "spring");
+        btnRunFall.classList.toggle("is-active", runFilter === "fall");
+        btnTopMonths.classList.toggle("is-active", highlightTopMonths);
+
+        const runLabel = runFilter === "all" ? "All Runs" : runFilter === "spring" ? "Spring Only" : "Fall Only";
+        const peakLabels = topMonths.map(m => `${m.month} (${m.avg.toFixed(2)})`).join(", ");
+        statusEl.textContent = `${runLabel} (CPUE ≥ ${MIN_CPUE_THRESHOLD.toFixed(1)}) | Top avg months: ${peakLabels}`;
+      }
+
+      btnRunAll.addEventListener("click", () => {
+        runFilter = "all";
+        render();
+      });
+
+      btnRunSpring.addEventListener("click", () => {
+        runFilter = "spring";
+        render();
+      });
+
+      btnRunFall.addEventListener("click", () => {
+        runFilter = "fall";
+        render();
+      });
+
+      btnTopMonths.addEventListener("click", () => {
+        highlightTopMonths = !highlightTopMonths;
+        render();
+      });
+
+      render();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Salmon CPUE Scales Plot (modeled run overlap)</title>
+
+  <link href="css/main.css" rel="stylesheet">
+  <script src="js/salmon3.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanilla-lazyload@17.5.0/dist/lazyload.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6"></script>
+  <link href="https://fonts.googleapis.com/css?family=Roboto:300,700" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css?family=Roboto+Mono:400,700" rel="stylesheet">
+  <script src="js/followcursor.js"></script>
+  <link rel="icon" href="img/favicon.ico">
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #111827;
+      background: #ffffff;
+    }
+
+    #myplot {
+      position: relative;
+      display: block;
+      width: 100%;
+      max-width: 1000px;
+      box-sizing: border-box;
+    }
+
+    #chart-mount {
+      width: 100%;
+      min-width: 0;
+    }
+
+    #chart-mount svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .plot-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .btn-group {
+      display: inline-flex;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #1b4332;
+    }
+
+    .btn-group .plot-btn {
+      border: none;
+      border-right: 1px solid #1b4332;
+      border-radius: 0;
+    }
+
+    .btn-group .plot-btn:last-child {
+      border-right: none;
+    }
+
+    .plot-btn {
+      padding: 6px 12px;
+      border: 1px solid #1b4332;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #1b4332;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .plot-btn:hover {
+      background: #ecfdf5;
+    }
+
+    .plot-btn.is-active {
+      background: #1b4332;
+      color: #ffffff;
+    }
+
+    .plot-btn.is-active.spring-btn {
+      background: #0369a1;
+    }
+
+    .plot-btn.is-active.fall-btn {
+      background: #c2410c;
+    }
+
+    .run-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      font-size: 12px;
+      color: #1f2937;
+    }
+
+    .run-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .shape-spring {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0369a1;
+      display: inline-block;
+    }
+
+    .shape-fall {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 2px solid #b91c1c;
+      display: inline-block;
+    }
+
+    .shape-overlap-line {
+      width: 18px;
+      height: 0;
+      border-top: 3px solid #7e22ce;
+      display: inline-block;
+    }
+
+    .shape-overlap-band {
+      width: 18px;
+      height: 10px;
+      border: 2px solid #111827;
+      display: inline-block;
+    }
+
+    .plot-status {
+      font-size: 12px;
+      color: #374151;
+    }
+
+    .plot-note {
+      margin: 10px 0 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #4b5563;
+      max-width: 760px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+
+      .plot-toolbar {
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .plot-btn {
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+
+      .run-legend,
+      .plot-status {
+        flex: 1 1 100%;
+      }
+
+      .run-legend {
+        gap: 8px 12px;
+      }
+
+      .formula-tooltip {
+        right: auto;
+        left: 0;
+      }
+    }
+
+    #myplot .scale-hover-ring circle,
+    #myplot .scale-hover-ring path {
+      fill: none;
+      stroke: #0f291e;
+      stroke-width: 3px;
+      opacity: 0;
+      pointer-events: all;
+      cursor: pointer;
+      transition: opacity 0.12s ease;
+    }
+
+    #myplot .scale-hover-ring circle:hover,
+    #myplot .scale-hover-ring path:hover {
+      opacity: 1;
+    }
+
+    #myplot [aria-label="x-axis tick label"] text,
+    #myplot .x-axis-tick text {
+      cursor: pointer;
+      transition: fill 0.12s ease, font-weight 0.12s ease;
+    }
+
+    #myplot [aria-label="x-axis tick label"] text:hover,
+    #myplot .x-axis-tick text:hover {
+      fill: #065f46;
+      font-weight: 700;
+    }
+
+    .scale-tooltip {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      background: #111827;
+      color: #f9fafb;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.45;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transform: translate(-50%, -115%);
+      transition: opacity 0.1s ease;
+      white-space: nowrap;
+      z-index: 20;
+    }
+
+    .scale-tooltip .tt-header {
+      font-weight: 600;
+      color: #a7f3d0;
+      margin-bottom: 2px;
+    }
+
+    .formula-help {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .formula-help-button {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 1px solid #1b4332;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #1b4332;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: help;
+    }
+
+    .formula-tooltip {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 30;
+      width: min(360px, calc(100vw - 32px));
+      padding: 10px 12px;
+      border-radius: 4px;
+      background: #111827;
+      color: #f9fafb;
+      font-size: 12px;
+      line-height: 1.55;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      pointer-events: none;
+    }
+
+    .formula-help:hover .formula-tooltip,
+    .formula-help:focus-within .formula-tooltip {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .formula-tooltip code {
+      color: #bfdbfe;
+      font-family: "Roboto Mono", monospace;
+    }
+
+    .tt-reduction {
+      color: #fca5a5;
+      font-weight: 600;
+    }
+
+    .tt-increase {
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div id="myplot">
+    <div class="plot-toolbar">
+      <div class="btn-group" role="group" aria-label="Chinook run filter">
+        <button id="btn-run-all" class="plot-btn is-active" type="button">All Runs</button>
+        <button id="btn-run-spring" class="plot-btn spring-btn" type="button">Spring</button>
+        <button id="btn-run-fall" class="plot-btn fall-btn" type="button">Fall</button>
+      </div>
+
+      <button id="btn-top-months" class="plot-btn" type="button">
+        Highlight Top Productive Months
+      </button>
+
+      <div class="run-legend">
+        <span class="run-swatch"><span class="shape-spring"></span>Spring</span>
+        <span class="run-swatch"><span class="shape-fall"></span>Fall</span>
+        <span class="run-swatch"><span class="shape-overlap-line"></span>Year with both runs in June–July (modeled)</span>
+        <span class="run-swatch"><span class="shape-overlap-band"></span>Modeled spring/fall overlap (June–July)</span>
+      </div>
+
+      <div class="formula-help">
+        <button class="formula-help-button" type="button" aria-label="Show CPUE calculation formulas" aria-describedby="cpue-formula-tooltip">Σ</button>
+        <div id="cpue-formula-tooltip" class="formula-tooltip" role="tooltip">
+          <div><strong>CPUE model (per interval)</strong></div>
+          <div><code>CPUE<sub>t</sub> = qN<sub>0</sub> − qΣC<sub>t−1</sub></code></div>
+          <div><code>N<sub>0</sub></code>: estimated population size</div>
+          <div><code>q</code>: constant regression slope</div>
+          <div><code>ΣC<sub>t−1</sub></code>: cumulative catch through interval t−1</div>
+          <div>At interval t, the model subtracts prior cumulative catch, scaled by q, from q times the estimated initial population.</div>
+          <div><strong>Chart annual totals</strong></div>
+          <div>These sum the stored CPUEVALUER rates over half-month periods shared across all years; they are not raw catch counts.</div>
+          <div><code>Spring CPUE</code> = Σ spring-assigned CPUEVALUER (June–July values are split between runs by a fitted two-curve model)</div>
+          <div><code>Fall CPUE</code> = Combined − Spring</div>
+          <div><code>Combined CPUE</code> = Σ CPUEVALUER across all shared half-months (observed, unchanged by the split)</div>
+          <div><code>Year-over-year change (%)</code> = ((current combined − previous combined) ÷ previous combined) × 100</div>
+        </div>
+      </div>
+
+      <span id="plot-status" class="plot-status"></span>
+    </div>
+    <div id="chart-mount"></div>
+    <p class="plot-note">
+      The source data holds one CPUE value per half-month and does not identify runs. For June–July, each
+      value is split into spring and fall components using a two-curve fit to that year's seasonal shape.
+      Totals are preserved; the split itself is modeled, not observed.
+    </p>
+  </div>
+
+  <script src="salmon3.js"></script>
+
+  <script type="module">
+    import * as PlotModule from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm";
+    const Plot = window.Plot ?? PlotModule;
+
+    /* ------------------------------------------------------------------
+       Modeled spring/fall split for the June–July overlap window.
+
+       For each year, fit two bell curves (spring peak, fall peak) to the
+       14 half-month CPUE values by grid search, solving the amplitudes with
+       non-negative least squares (so a year may come out with one run only).
+       Each overlap-window value is then divided by the share each curve
+       contributes at that half-month. Totals are preserved.
+       Years with a poor fit (R² < MIN_R2) use a fixed 80→20% linear fade.
+    ------------------------------------------------------------------- */
+    const ALL_MONTHS = [
+      "APRIL.1", "APRIL.2", "MAY.1", "MAY.2", "JUNE.1", "JUNE.2",
+      "JULY.1", "JULY.2", "AUG.1", "AUG.2", "SEPT.1", "SEPT.2", "OCT.1", "OCT.2"
+    ];
+    const OVERLAP_MONTHS = ["JUNE.1", "JUNE.2", "JULY.1", "JULY.2"];
+    const MIN_R2 = 0.6;
+    const SPRING_PEAK_RANGE = [2, 6];   // half-month index bounds for spring peak
+    const FALL_PEAK_RANGE = [8, 13];    // half-month index bounds for fall peak
+    const WIDTHS = [0.8, 1.2, 1.8, 2.5];
+
+    const bump = (i, m, s) => Math.exp(-0.5 * ((i - m) / s) ** 2);
+
+    function fitTwoRuns(y) {
+      const n = y.length;
+      const mean = y.reduce((a, b) => a + b, 0) / n;
+      const sst = y.reduce((a, v) => a + (v - mean) ** 2, 0);
+      if (sst < 1e-9) return null;
+
+      const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+      let best = null;
+
+      for (let m1 = SPRING_PEAK_RANGE[0]; m1 <= SPRING_PEAK_RANGE[1]; m1 += 0.25) {
+        for (let m2 = Math.max(m1 + 3, FALL_PEAK_RANGE[0]); m2 <= FALL_PEAK_RANGE[1]; m2 += 0.25) {
+          for (const s1 of WIDTHS) {
+            for (const s2 of WIDTHS) {
+              const g1 = y.map((_, i) => bump(i, m1, s1));
+              const g2 = y.map((_, i) => bump(i, m2, s2));
+              const A = dot(g1, g1), B = dot(g1, g2), C = dot(g2, g2);
+              const p = dot(g1, y), q = dot(g2, y);
+              const det = A * C - B * B;
+
+              let a1 = 0, a2 = 0;
+              if (det > 1e-9) {
+                a1 = (p * C - q * B) / det;
+                a2 = (A * q - B * p) / det;
+              }
+              if (a1 < 0 || a2 < 0 || det <= 1e-9) {
+                // One run only: best non-negative single-curve fit
+                const o1 = Math.max(0, p / A), o2 = Math.max(0, q / C);
+                const e1 = o1 * o1 * A - 2 * o1 * p;
+                const e2 = o2 * o2 * C - 2 * o2 * q;
+                if (e1 <= e2) { a1 = o1; a2 = 0; } else { a1 = 0; a2 = o2; }
+              }
+
+              const sse = y.reduce((s, v, i) => s + (v - a1 * g1[i] - a2 * g2[i]) ** 2, 0);
+              if (!best || sse < best.sse) best = { sse, a1, a2, m1, m2, s1, s2 };
+            }
+          }
+        }
+      }
+
+      best.r2 = 1 - best.sse / sst;
+      return best.r2 >= MIN_R2 ? best : null;
+    }
+
+    function springShare(fit, i, monthName) {
+      if (!fit) {
+        const idx = OVERLAP_MONTHS.indexOf(monthName);
+        return 1 - (idx + 1) / (OVERLAP_MONTHS.length + 1);
+      }
+      const a = fit.a1 * bump(i, fit.m1, fit.s1);
+      const b = fit.a2 * bump(i, fit.m2, fit.s2);
+      return a + b > 1e-9 ? a / (a + b) : 0.5;
+    }
+
+    function simulateRunsBimodal(rows) {
+      const byYear = new Map();
+      for (const r of rows) {
+        if (!byYear.has(r.YEAR)) byYear.set(r.YEAR, new Map());
+        byYear.get(r.YEAR).set(r.MONTH, Number(r.CPUEVALUER));
+      }
+      const fits = new Map();
+      for (const [yr, m] of byYear) {
+        fits.set(yr, fitTwoRuns(ALL_MONTHS.map(mo => m.get(mo) ?? 0)));
+      }
+
+      const out = [];
+      for (const row of rows) {
+        if (!OVERLAP_MONTHS.includes(row.MONTH)) { out.push(row); continue; }
+        const val = Number(row.CPUEVALUER);
+        const w = springShare(fits.get(row.YEAR), ALL_MONTHS.indexOf(row.MONTH), row.MONTH);
+        out.push({ ...row, RUN: "spring", CPUEVALUER: +(val * w).toFixed(2) });
+        out.push({ ...row, RUN: "fall",   CPUEVALUER: +(val * (1 - w)).toFixed(2) });
+      }
+      return { rows: out, fits };
+    }
+
+    /* ------------------------------------------------------------------ */
+
+    const rawData = window.salmon3 ?? (typeof salmon3 !== "undefined" ? salmon3 : null);
+    const container = document.querySelector("#myplot");
+    const mount = document.querySelector("#chart-mount");
+    const btnRunAll = document.querySelector("#btn-run-all");
+    const btnRunSpring = document.querySelector("#btn-run-spring");
+    const btnRunFall = document.querySelector("#btn-run-fall");
+    const btnTopMonths = document.querySelector("#btn-top-months");
+    const statusEl = document.querySelector("#plot-status");
+
+    const MIN_CPUE_THRESHOLD = 0.2;
+    const SPRING_MONTHS = new Set(["APRIL.1", "APRIL.2", "MAY.1", "MAY.2", "JUNE.1", "JUNE.2"]);
+
+    function getRun(d) {
+      if (d.RUN === "spring" || d.RUN === "fall") return d.RUN;
+      return SPRING_MONTHS.has(d.MONTH) ? "spring" : "fall";
+    }
+
+    if (!Array.isArray(rawData) || rawData.length === 0) {
+      statusEl.textContent = "Error: salmon3 data not found. Check that salmon3.js is loaded.";
+      console.error("salmon3 is missing or empty:", rawData);
+    } else {
+      const months = ALL_MONTHS;
+
+      // Modeled spring/fall split of the June–July overlap window
+      const { rows: simulatedRows } = simulateRunsBimodal(rawData);
+
+      const monthSums = new Map();
+      const monthCounts = new Map();
+      const yearlyPeriodTotals = new Map();
+      const observedPeriodsByYear = new Map();
+
+      // Statistics use the ORIGINAL rows so overlap months are not double counted
+      for (const row of rawData) {
+        const yr = Number(row.YEAR);
+        const val = Number(row.CPUEVALUER);
+        if (!Number.isNaN(val) && months.includes(row.MONTH)) {
+          monthSums.set(row.MONTH, (monthSums.get(row.MONTH) ?? 0) + val);
+          monthCounts.set(row.MONTH, (monthCounts.get(row.MONTH) ?? 0) + 1);
+        }
+        if (!Number.isNaN(yr) && !Number.isNaN(val) && months.includes(row.MONTH)) {
+          if (!yearlyPeriodTotals.has(yr)) yearlyPeriodTotals.set(yr, new Map());
+          if (!observedPeriodsByYear.has(yr)) observedPeriodsByYear.set(yr, new Set());
+          const periodTotals = yearlyPeriodTotals.get(yr);
+          periodTotals.set(row.MONTH, (periodTotals.get(row.MONTH) ?? 0) + val);
+          observedPeriodsByYear.get(yr).add(row.MONTH);
+        }
+      }
+
+      const monthAverages = months.map(m => ({
+        month: m,
+        index: months.indexOf(m),
+        avg: (monthSums.get(m) ?? 0) / Math.max(1, monthCounts.get(m) ?? 1)
+      }));
+
+      const TOP_N_MONTHS = 3;
+      const topMonths = [...monthAverages]
+        .sort((a, b) => b.avg - a.avg)
+        .slice(0, TOP_N_MONTHS)
+        .sort((a, b) => a.index - b.index);
+
+      const topMonthSet = new Set(topMonths.map(m => m.month));
+
+      const sortedYears = [...yearlyPeriodTotals.keys()].sort((a, b) => a - b);
+      const commonPeriods = months.filter(month =>
+        sortedYears.every(yr => observedPeriodsByYear.get(yr)?.has(month))
+      );
+      const commonPeriodSet = new Set(commonPeriods);
+
+      // Modeled spring total per year (from split rows); fall = observed combined − spring,
+      // so the combined total always equals the observed data.
+      const modeledSpringByYear = new Map();
+      for (const row of simulatedRows) {
+        if (!commonPeriodSet.has(row.MONTH) || getRun(row) !== "spring") continue;
+        const yr = Number(row.YEAR);
+        modeledSpringByYear.set(yr, (modeledSpringByYear.get(yr) ?? 0) + Number(row.CPUEVALUER));
+      }
+
+      const yearlyRunTotals = new Map(sortedYears.map(yr => {
+        const periodTotals = yearlyPeriodTotals.get(yr);
+        const total = commonPeriods.reduce((sum, month) => sum + (periodTotals.get(month) ?? 0), 0);
+        const spring = Math.min(total, modeledSpringByYear.get(yr) ?? 0);
+        return [yr, { spring, fall: total - spring, total }];
+      }));
+      const yearlyTotals = new Map([...yearlyRunTotals].map(([yr, totals]) => [yr, totals.total]));
+
+      const yearStats = new Map();
+      for (const yr of sortedYears) {
+        const runTotals = yearlyRunTotals.get(yr);
+        const current = yearlyTotals.get(yr);
+        const hasPrev = yearlyTotals.has(yr - 1);
+        const prev = hasPrev ? yearlyTotals.get(yr - 1) : null;
+        const delta = hasPrev ? current - prev : null;
+        const reduction = delta !== null && delta < 0 ? Math.abs(delta) : 0;
+        const pctChange = hasPrev && prev !== 0 ? ((current - prev) / prev) * 100 : null;
+        yearStats.set(yr, { yr, spring: runTotals.spring, fall: runTotals.fall, current, prev, delta, reduction, pctChange, hasPrev });
+      }
+
+      // Chart rows come from the split data
+      const baseValidRows = simulatedRows
+        .filter(d => {
+          const val = Number(d.CPUEVALUER);
+          return !Number.isNaN(val) && val >= MIN_CPUE_THRESHOLD;
+        })
+        .map(d => ({ ...d, _run: getRun(d) }));
+
+      // Overlap years (vertical lines are colored): a year qualifies when spring AND fall each have a
+      // qualifying row inside the June–July overlap window.
+      const overlapSet = new Set(OVERLAP_MONTHS);
+      const activeRunsByYear = new Map();
+      for (const row of baseValidRows) {
+        if (!overlapSet.has(row.MONTH)) continue;
+        const year = Number(row.YEAR);
+        if (!activeRunsByYear.has(year)) activeRunsByYear.set(year, new Set());
+        activeRunsByYear.get(year).add(row._run);
+      }
+
+      const OVERLAP_LINE_COLOR = "#7e22ce";
+      const overlapYears = new Set(
+        [...activeRunsByYear].filter(([, runs]) => runs.has("spring") && runs.has("fall")).map(([yr]) => yr)
+      );
+
+      let runFilter = "all";
+      let highlightTopMonths = false;
+
+      const tooltip = document.createElement("div");
+      tooltip.className = "scale-tooltip";
+      container.append(tooltip);
+
+      function positionTooltip(event) {
+        const rect = container.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        tooltip.style.left = `${x}px`;
+        tooltip.style.top = `${y}px`;
+        tooltip.style.transform = y < 70 ? "translate(-50%, 20%)" : "translate(-50%, -115%)";
+      }
+
+      const xPos = d => Number(d.YEAR);
+      function getVisibleData() {
+        const filtered = runFilter === "all"
+          ? baseValidRows
+          : baseValidRows.filter(d => d._run === runFilter);
+
+        // Month order; within the same half-month draw larger dots first so
+        // the smaller overlapping dot stays visible on top.
+        return [...filtered].sort((a, b) =>
+          months.indexOf(a.MONTH) - months.indexOf(b.MONTH) ||
+          Number(b.CPUEVALUER) - Number(a.CPUEVALUER)
+        );
+      }
+
+      function render() {
+        const visibleData = getVisibleData();
+        const highlightedYears = runFilter === "all" ? sortedYears.filter(yr => overlapYears.has(yr)) : [];
+        const plainYears = sortedYears.filter(yr => !highlightedYears.includes(yr));
+        const plotWidth = Math.min(1000, mount.clientWidth || 1000);
+        const isCompact = plotWidth < 600;
+
+        const marks = [
+          Plot.ruleX(plainYears, {
+            stroke: "#d1d5db",
+            strokeOpacity: 0.7,
+            strokeWidth: 0.75
+          }),
+
+          Plot.ruleX(highlightedYears, {
+            stroke: OVERLAP_LINE_COLOR,
+            strokeOpacity: 0.85,
+            strokeWidth: 1.75
+          }),
+
+          Plot.dot(visibleData, {
+            x: xPos,
+            y: "MONTH",
+            symbol: "circle",
+            r: d => Number(d.CPUEVALUER),
+            fill: d => d._run === "spring" ? "#38bdf8" : "#ef4444",
+            fillOpacity: highlightTopMonths ? d => (topMonthSet.has(d.MONTH) ? 1 : 0.22) : 0.92,
+            stroke: d => {
+              if (highlightTopMonths && topMonthSet.has(d.MONTH)) return "#b45309";
+              return d._run === "spring" ? "#0369a1" : "#b91c1c";
+            },
+            strokeWidth: d => {
+              if (highlightTopMonths && topMonthSet.has(d.MONTH)) return 2.75;
+              return 2;
+            }
+          }),
+
+          Plot.dot(visibleData, {
+            className: "scale-hover-ring",
+            x: xPos,
+            y: "MONTH",
+            symbol: "circle",
+            r: d => Number(d.CPUEVALUER),
+            fill: "transparent",
+            stroke: "none"
+          })
+        ];
+
+        const plot = Plot.plot({
+          marks,
+          r: { type: "sqrt", domain: [MIN_CPUE_THRESHOLD, 5.2], range: isCompact ? [1.5, 3.8] : [5, 22] },
+          x: {
+            domain: [sortedYears[0] - 0.5, sortedYears[sortedYears.length - 1] + 1.2],
+            tickRotate: 90,
+            ticks: sortedYears.filter((_, index) => index % (isCompact ? 4 : 2) === 0),
+            tickFormat: "d"
+          },
+          y: { domain: months },
+          grid: false,
+          marginLeft: isCompact ? 48 : 60,
+          marginBottom: isCompact ? 82 : 100,
+          width: plotWidth,
+          height: isCompact ? 540 : 600
+        });
+
+        const svgNamespace = "http://www.w3.org/2000/svg";
+        const overlapBand = document.createElementNS(svgNamespace, "rect");
+        const xRange = plot.scale("x").range;
+        const yScale = plot.scale("y");
+        const rowHeight = yScale.apply("JUNE.2") - yScale.apply("JUNE.1");
+        overlapBand.setAttribute("x", Math.min(...xRange));
+        overlapBand.setAttribute("y", yScale.apply("JUNE.1") - rowHeight / 2);
+        overlapBand.setAttribute("width", Math.abs(xRange[1] - xRange[0]));
+        overlapBand.setAttribute("height", yScale.apply("JULY.2") - yScale.apply("JUNE.1") + rowHeight);
+        overlapBand.setAttribute("fill", "none");
+        overlapBand.setAttribute("stroke", "#111827");
+        overlapBand.setAttribute("stroke-width", "2");
+        overlapBand.setAttribute("pointer-events", "none");
+        plot.insertBefore(overlapBand, plot.children[1]);
+
+        const xScale = plot.scale("x");
+        const dataByPosition = new Map();
+        for (const d of visibleData) {
+          const x = Math.round(xScale.apply(xPos(d)) * 1000);
+          const y = Math.round(yScale.apply(d.MONTH) * 1000);
+          const key = `${x}:${y}`;
+          if (!dataByPosition.has(key)) dataByPosition.set(key, []);
+          dataByPosition.get(key).push(d);
+        }
+
+        plot.addEventListener("pointerleave", () => {
+          tooltip.style.opacity = "0";
+        });
+
+        // Hover selection ring + custom scale tooltip
+        const rings = plot.querySelectorAll(".scale-hover-ring circle");
+        rings.forEach((el) => {
+          const baseR = parseFloat(el.getAttribute("r"));
+          if (!Number.isNaN(baseR)) el.setAttribute("r", baseR + 4);
+
+          const x = Math.round(Number(el.getAttribute("cx")) * 1000);
+          const y = Math.round(Number(el.getAttribute("cy")) * 1000);
+          const points = dataByPosition.get(`${x}:${y}`) ?? [];
+          if (points.length === 0) return;
+
+          el.addEventListener("pointerenter", event => {
+            const point = points[0];
+            const modeled = overlapSet.has(point.MONTH);
+            if (points.length > 1) {
+              const rows = [...points].sort((a, b) => a._run.localeCompare(b._run));
+              tooltip.innerHTML = `
+                <div class="tt-header">${point.YEAR} — ${point.MONTH}${modeled ? " (modeled split)" : ""}</div>
+                ${rows.map(d => `<div>${d._run === "spring" ? "Spring" : "Fall"} CPUE Value: <strong>${d.CPUEVALUER}</strong></div>`).join("")}
+              `;
+            } else {
+              const runLabel = point._run === "spring" ? "Spring Chinook" : "Fall Chinook";
+              tooltip.innerHTML = `
+                <div class="tt-header">${point.YEAR} — ${point.MONTH} (${runLabel}${modeled ? ", modeled" : ""})</div>
+                <div>CPUE Value: <strong>${point.CPUEVALUER}</strong></div>
+              `;
+            }
+            positionTooltip(event);
+            tooltip.style.opacity = "1";
+          });
+          el.addEventListener("pointermove", positionTooltip);
+        });
+
+        // X-axis year hover tooltip showing estimated CPUE change vs. previous year
+        const xTickTexts = plot.querySelectorAll('g[aria-label="x-axis tick label"] text, g[aria-label="x-axis"] .tick text');
+        const breakdownHtml = stat => `
+          <div>Spring CPUE total (modeled): <strong>${stat.spring.toFixed(2)}</strong></div>
+          <div>Fall CPUE total (modeled): <strong>${stat.fall.toFixed(2)}</strong></div>
+          <div>Combined CPUE total (${commonPeriods.length} periods): <strong>${stat.current.toFixed(2)}</strong></div>
+        `;
+        xTickTexts.forEach(textEl => {
+          const yr = Number(textEl.textContent?.trim());
+          const stat = yearStats.get(yr);
+          if (!stat) return;
+
+          textEl.addEventListener("pointerenter", event => {
+            let bodyHtml;
+            if (!stat.hasPrev) {
+              bodyHtml = `
+                ${breakdownHtml(stat)}
+                <div>Estimated Reduction vs. ${yr - 1}: <em>No prior year data</em></div>
+              `;
+            } else if (stat.delta < 0) {
+              const pctText = stat.pctChange !== null ? ` (${stat.pctChange.toFixed(1)}%)` : "";
+              bodyHtml = `
+                ${breakdownHtml(stat)}
+                <div>Combined CPUE vs. ${yr - 1}: <span class="tt-reduction">-${stat.reduction.toFixed(2)}${pctText}</span></div>
+              `;
+            } else {
+              const pctText = stat.pctChange !== null ? ` (+${stat.pctChange.toFixed(1)}%)` : "";
+              bodyHtml = `
+                ${breakdownHtml(stat)}
+                <div>Combined CPUE vs. ${yr - 1}: <span>0.00</span> <span class="tt-increase">(+${stat.delta.toFixed(2)}${pctText} increase)</span></div>
+              `;
+            }
+
+            tooltip.innerHTML = `<div class="tt-header">Year ${yr}</div>${bodyHtml}`;
+            positionTooltip(event);
+            tooltip.style.opacity = "1";
+          });
+          textEl.addEventListener("pointermove", positionTooltip);
+          textEl.addEventListener("pointerleave", () => {
+            tooltip.style.opacity = "0";
+          });
+        });
+
+        mount.replaceChildren(plot);
+
+        btnRunAll.classList.toggle("is-active", runFilter === "all");
+        btnRunSpring.classList.toggle("is-active", runFilter === "spring");
+        btnRunFall.classList.toggle("is-active", runFilter === "fall");
+        btnTopMonths.classList.toggle("is-active", highlightTopMonths);
+
+        const runLabel = runFilter === "all" ? "All Runs" : runFilter === "spring" ? "Spring Only" : "Fall Only";
+        const peakLabels = topMonths.map(m => `${m.month} (${m.avg.toFixed(2)})`).join(", ");
+        statusEl.textContent = `${runLabel} (CPUE ≥ ${MIN_CPUE_THRESHOLD.toFixed(1)}) | Shared half-months: ${commonPeriods.length}/${months.length} | Top avg months: ${peakLabels}`;
+      }
+
+      btnRunAll.addEventListener("click", () => {
+        runFilter = "all";
+        render();
+      });
+
+      btnRunSpring.addEventListener("click", () => {
+        runFilter = "spring";
+        render();
+      });
+
+      btnRunFall.addEventListener("click", () => {
+        runFilter = "fall";
+        render();
+      });
+
+      btnTopMonths.addEventListener("click", () => {
+        highlightTopMonths = !highlightTopMonths;
+        render();
+      });
+
+      let resizeFrame = 0;
+      window.addEventListener("resize", () => {
+        cancelAnimationFrame(resizeFrame);
+        resizeFrame = requestAnimationFrame(render);
+      });
+
+      render();
+    }
+  </script>
+</body>
+</html>
