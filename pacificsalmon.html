@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,11 +20,10 @@
   <script src="js/salmon3.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/vanilla-lazyload@17.5.0/dist/lazyload.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-<script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6"></script>
   <link href="https://fonts.googleapis.com/css?family=Roboto:300,700" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css?family=Roboto+Mono:400,700" rel="stylesheet">
-<link rel="icon" href="img/favicon.ico">
-
+  <link rel="icon" href="img/favicon.ico">
 </head>
 
 <body>
@@ -31,9 +31,20 @@
     <a href="index.html" class="nav-item">HOME</a>
     <a href="about.html" class="nav-item">ABOUT</a>
   </nav>
+
+  <!-- Vertical Timeline / Stepper Sticky Nav -->
+  <nav class="stickynav" aria-label="Case study sections">
+    <div class="t-menu">
+      <a href="#UX" class="active"><span class="stepper-label">Overview</span></a>
+      <a href="#infoD"><span class="stepper-label">Information Design</span></a>
+      <a href="#Smood"><span class="stepper-label">Smoothing Data</span></a>
+      <a href="#rollup"><span class="stepper-label">Icons and Overlays</span></a>
+    </div>
+  </nav>
+
   <!-- Fit this on laptop / make it work cross platform no cues to scroll! -->
-    <section class="p-intro">
-      <h1 class="project-title">Pacific Salmon Foundation</h1>
+  <section class="p-intro">
+    <h1 class="project-title">Pacific Salmon Foundation</h1>
     <div class="p-wrapper">
       <div class="p-hero">
         <h4>INFO</h4>
@@ -47,38 +58,22 @@
         </p>
       </div>
     </div>
-      <h4>PROJECT STATS:</h4>
-        <div class="sub-content-group">
-          <ul class="sub-content-item">
-            <li><em>Year:</em> 2024</li>
-            <li><em>Roles:</em> Visual Design, User Interface Design, User Heuristic Designer, Mapbox Coding</li>
-            <li><em>Tools:</em> Adobe Illustrator, Adobe Photoshop, Mapbox, Figma</li>
-            
-          </ul>
-          <ul class="sub-content-item">
-            <li><em>Context: </em>UX Redesign, App Speculation, Process Analysis</li>
-            <li><em>Team: </em>Rheanna Drennan, Leah Honka, Katrina Connors</li>
-            <li><em>Deliverables: </em> <a href="https://www.salmonexplorer.ca/"> Redesigned Website </a> </li>
-          </ul>
-        </div>
-      </section>
-      <!-- 
-      <div class="headerpicture">
-        <img class="lazy" src="img/lazy-load.jpg" data-src="img/raincoast/salmo.gif" alt="gif of steveston"> 
-        </div>
-         -->
-        <div class="stickynav">
-          <div class="t-menu">
-            <a href="#UX">Overview</a>
-            <a href="#infoD">Information Design</a>
-            <a href="#Smood">Smoothing Data</a>
-            <a href="#rollup">Icons and Overlays</a>
-          </div>
-        </div>
+    <h4>PROJECT STATS:</h4>
+    <div class="sub-content-group">
+      <ul class="sub-content-item">
+        <li><em>Year:</em> 2024</li>
+        <li><em>Roles:</em> Visual Design, User Interface Design, User Heuristic Designer, Mapbox Coding</li>
+        <li><em>Tools:</em> Adobe Illustrator, Adobe Photoshop, Mapbox, Figma</li>
+      </ul>
+      <ul class="sub-content-item">
+        <li><em>Context: </em>UX Redesign, App Speculation, Process Analysis</li>
+        <li><em>Team: </em>Rheanna Drennan, Leah Honka, Katrina Connors</li>
+        <li><em>Deliverables: </em> <a href="https://www.salmonexplorer.ca/"> Redesigned Website </a> </li>
+      </ul>
+    </div>
+  </section>
 
-    <section class="main-content">
-    
-
+  <section class="main-content">
     <h2>Project Overview</h2>
     <p id="UX">Through written user tests and a comprehensive process analysis, we implemented targeted improvements to the platform's visual design and user widgets. These changes helped scientists access their data more quickly and clearly. Internal testing showed a 9.46-second reduction in overall task time, enhancing user clarity and contributing to platform growth.</p>
 
@@ -86,173 +81,220 @@
     <p>
       <em>Researchers weren't spending enough time on research</em>, leaving problems like biological status and population numbers either crucially under-researched or under-represented in report finding. Oftentimes, end users needed to access multiple reports and access points to track metrics across various pacific salmonid populations, finding themselves stranded in a sea of data.</p>
 
-
-<h2> Critical Question</h2>
+    <h2> Critical Question</h2>
     <p class="pstatement">*How can we design a better user experience for goverments to make informed choices on projects that could impact future salmon stocks?</p>
     <br>
-        
-    </section>
+  </section>
 
-    <section class="image-content">
-      <!-- <div class="col1wrapper">
-      <a href="img/raincoast/preUX.png" data-lightbox="fex">
-    <img class="within-content-double lazy" src="img/lazy-load.jpg" data-src="img/raincoast/preUX.png" alt="an overview of all previous versions of overview"/></a>
+  <section class="image-content">
+    <div class="img-comp-container">
+      <div class="img-comp-img">
+        <img src="img/raincoast/preUX.png" alt="Previous user flow">
       </div>
-      <div class="col2wrapper">
-          <a href="img/raincoast/postUX.png" data-lightbox="fex">
-    <img class="within-content-double lazy" src="img/lazy-load.jpg" data-src="img/raincoast/postUX.png" alt="an overview of all previous versions of overview"/></a>
-      </div> -->
+      <div class="img-comp-img img-comp-overlay">
+        <img src="img/raincoast/postUX.png" alt="Updated user flow">
+      </div>
+    </div>
+  </section>
 
-<div class="img-comp-container">
-  <div class="img-comp-img">
-    <img src="img/raincoast/preUX.png">
-  </div>
-  <div class="img-comp-img img-comp-overlay">
-    <img src="img/raincoast/postUX.png">
-  </div>
-</div>
-
-
-    </section>
-
-    <section class="main-content">
+  <section class="main-content">
     <p class="ftext">
       Above is a structured before and after of the user flow. By reducing the overhead in the option select, <mark>we can allow for a greater range of expression</mark> in how the data is structured visually.
     </p>
-
   </section>
 
-    <section class="main-content">
+  <section class="main-content">
     <h2>Process</h2>
     <p>
-My proposed user experience intervention involved redesigning the information layout through a parallel feature: the horizontal omni menu. This menu allowed users to search all phenotype-related queries simultaneously. By providing access to comprehensive information after filtering, users were better centered in their workflow. Additionally, the ability to save data to a separate tab created a quick and efficient way to catalog and organize information—eliminating the need to repeatedly navigate the retrieval process.
+      My proposed user experience intervention involved redesigning the information layout through a parallel feature: the horizontal omni menu. This menu allowed users to search all phenotype-related queries simultaneously. By providing access to comprehensive information after filtering, users were better centered in their workflow. Additionally, the ability to save data to a separate tab created a quick and efficient way to catalog and organize information—eliminating the need to repeatedly navigate the retrieval process.
     </p>
-
   </section>
-    <section class="main-content">
 
-    </section>
-    <section class="image-content">
-<div class="imgwrapper">
-  <div class="col1wrapper">
-<div class="img-comp-container">
-  <div class="img-comp-img">
-    <img src="img/raincoast/overviewbefore.jpg">
-  </div>
-  <div class="img-comp-img img-comp-overlay">
-    <img src="img/raincoast/overviewafter.jpg">
-  </div>
-</div>
-  </div>
-  <div class="col2wrapper">
-      <p class="p1image">
-        Front loading the information was done in a series of steps, through user testing we found that showing pictograms instead of an overall "health-status" was much better recieved. It led to a better recall rate in focusing and funneling the data to be more visual. Introducing the data as a "glance-able" artifact allowed users to immediately see the impact across the region. 
-    </p>
-  </div>
-</div>
-<br>
-<div class="imgwrapper">
-  <div class="col1wrapper">
-<div class="img-comp-container">
-  <div class="img-comp-img">
-    <img src="img/raincoast/graph before.jpg">
-  </div>
-  <div class="img-comp-img img-comp-overlay">
-    <img src="img/raincoast/graph after.jpg">
-  </div>
-</div>
-  </div>
-  <div class="col2wrapper">
-      <p class="p1image">
+  <section class="image-content">
+    <div class="imgwrapper">
+      <div class="col1wrapper">
+        <div class="img-comp-container">
+          <div class="img-comp-img">
+            <img src="img/raincoast/overviewbefore.jpg" alt="Overview before">
+          </div>
+          <div class="img-comp-img img-comp-overlay">
+            <img src="img/raincoast/overviewafter.jpg" alt="Overview after">
+          </div>
+        </div>
+      </div>
+      <div class="col2wrapper">
+        <p class="p1image">
+          Front loading the information was done in a series of steps, through user testing we found that showing pictograms instead of an overall "health-status" was much better recieved. It led to a better recall rate in focusing and funneling the data to be more visual. Introducing the data as a "glance-able" artifact allowed users to immediately see the impact across the region. 
+        </p>
+      </div>
+    </div>
+    <br>
+    <div class="imgwrapper">
+      <div class="col1wrapper">
+        <div class="img-comp-container">
+          <div class="img-comp-img">
+            <img src="img/raincoast/graph before.jpg" alt="Graph before">
+          </div>
+          <div class="img-comp-img img-comp-overlay">
+            <img src="img/raincoast/graph after.jpg" alt="Graph after">
+          </div>
+        </div>
+      </div>
+      <div class="col2wrapper">
+        <p class="p1image">
+          By allowing users to select and directly compare salmon species, we enabled people to identify trends and speculative futures far more efficiently than through separate exploration of salmon per conservation unit. The decision to move away from granular graphing came at the cost of some tacit knowledge, it benefits the overall user experience by making the overview truly comprehensive offering a cleaner, side-by-side snapshot of salmon health across species, without having to compare across tabs or sites.
+        </p>
+      </div>
+    </div>
+  </section>
 
-By allowing users to select and directly compare salmon species, we enabled people to identify trends and speculative futures far more efficiently than through separate exploration of salmon per conservation unit. The decision to move away from granular graphing came at the cost of some tacit knowledge, it benefits the overall user experience by making the overview truly comprehensive offering a cleaner, side-by-side snapshot of salmon health across species, without having to compare across tabs or sites.
-    </p>
-  </div>
-</div>
-    </section>
-    <section class="main-content">
+  <section class="main-content">
     <p>
       Internal testing revealed that <mark>users were less likely to read the front loaded information</mark>, so after some deliberation we simplified and focused data to be more visual. We replaced the introduction text with a card system that <mark>highlighted "glance-ability"</mark> so users could see immediately the impact across the region on all salmonid species.
     </p>
   </section>
 
-    <section class="image-content">
+  <section class="image-content">
     <a href="img/raincoast/cogload.png" data-lightbox="fex">
-    <img class="within-content-double lazy" src="img/lazy-load.jpg" data-src="img/raincoast/cogload.png"/></a>
-    </section>
-    <section class="main-content">
-    <p id="Smood">
-     In our final iteration we looked at a funnel system that helped center the user. We wanted to give a scope in and out interaction that allowed users to look at status then <mark>assess salmon needs through a triage system</mark>. We built this system directly into the overviews to give a stronger presence to this extension of the PSE experience that also lays a narrative thread to an experiential status site called <a href="https://stateofsalmon.psf.ca/" >State of Salmon</a> .
-    </p>
-    
-    <!-- <h2>Smoothing Data for better Understanding</h2>
-    <p>
-    Initially the incoming data showed biostatus as a mess of inflexible charts that created user friction. The information overhead was lengthy and full of jargon, as well as inconsistently formatted which impacted understanding. For the new re-design of biostatus across the tool we used a <mark>traffic light system to qualitatively apply an already consistent</mark> design pattern so users could recognize between good, moderate, and poor systems at play.
-
-    </p> -->
+      <img class="within-content-double lazy" src="img/lazy-load.jpg" data-src="img/raincoast/cogload.png" alt="Cognitive load comparison"/>
+    </a>
   </section>
-    <!-- <section class="image-content">
-    <a href="img/raincoast/biostatus_oldew.png" data-lightbox="fex">
-    <img class="within-content-double lazy" src="img/lazy-load.jpg" data-src="img/raincoast/biostatus_oldew.png" alt="biostatus overview"/></a>
-  </section> -->
-  <section class="main-content">
 
+  <section class="main-content">
+    <p id="Smood">
+      In our final iteration we looked at a funnel system that helped center the user. We wanted to give a scope in and out interaction that allowed users to look at status then <mark>assess salmon needs through a triage system</mark>. We built this system directly into the overviews to give a stronger presence to this extension of the PSE experience that also lays a narrative thread to an experiential status site called <a href="https://stateofsalmon.psf.ca/">State of Salmon</a>.
+    </p>
+  </section>
+
+  <section class="main-content">
     <h2>Reframed Question</h2>
     <p class="pstatement">*How can we influence readers to think about data in <mark>two-dimensions</mark>?</p>
 
-    <p id="infoD">Biostatus provides salmon biologists with a quick overview of ecosystem health without needing to review all detailed data. It helps researchers plan their work efficiently without getting overwhelmed by extensive reports.
-</p>
-<p>
-Initially, we used a bar chart combined with a trimetric badge (tribadge) to improve communication between different classification systems. However, user testing showed that the bar chart didn’t provide enough detailed information on individual pressures, leading us to explore more detailed ways to present the data.
-
+    <p id="infoD">Biostatus provides salmon biologists with a quick overview of ecosystem health without needing to review all detailed data. It helps researchers plan their work efficiently without getting overwhelmed by extensive reports.</p>
+    <p>
+      Initially, we used a bar chart combined with a trimetric badge (tribadge) to improve communication between different classification systems. However, user testing showed that the bar chart didn’t provide enough detailed information on individual pressures, leading us to explore more detailed ways to present the data.
     </p>
   </section>
-    <section class="image-content">
-    <a href="img/raincoast/biostatus_oldew.png" data-lightbox="fex">
-    <img class="full-bleed lazy lazy" src="img/lazy-load.jpg" data-src="img/raincoast/biostatus_oldew.png" alt="new chart image"/></a>
-    </section>
-    <section class="main-content">
-    <p>
-    In this redesign, data is organized and displayed using confidence intervals on a 2D plot, prioritizing the accuracy of counted spawning salmon. The confidence intervals allow users to explore the data more deeply by positioning information spatially within the graph. This spatial reasoning also allows us to visually assess rates via the line graph instead of being just abstract numbers over time.
-    </p>
 
+  <section class="image-content">
+    <a href="img/raincoast/biostatus_oldew.png" data-lightbox="fex">
+      <img class="full-bleed lazy" src="img/lazy-load.jpg" data-src="img/raincoast/biostatus_oldew.png" alt="new chart image"/>
+    </a>
+  </section>
+
+  <section class="main-content">
     <p>
-    By consolidating the data into a more visual format, we addressed issues of granularity and focus, enabling researchers to track changes over time more effectively.
+      In this redesign, data is organized and displayed using confidence intervals on a 2D plot, prioritizing the accuracy of counted spawning salmon. The confidence intervals allow users to explore the data more deeply by positioning information spatially within the graph. This spatial reasoning also allows us to visually assess rates via the line graph instead of being just abstract numbers over time.
     </p>
-    </section>
-<section class="main-content">
-  <h2>Cartographic Design</h2>
+    <p>
+      By consolidating the data into a more visual format, we addressed issues of granularity and focus, enabling researchers to track changes over time more effectively.
+    </p>
+  </section>
+
+  <section class="main-content">
+    <h2>Cartographic Design</h2>
     <p id="rollup">During my time contributing to a salmon migration mapping application, I focused on how color and icon choices affect how easily users can read and navigate the map. The existing color system had been built up piece by piece, with each layer designed independently from the others. Through a heuristic evaluation, I found that the salmon run icons were visually competing with the basemap beneath them rather than sitting cleanly on top, which meant users had to work harder just to orient themselves before they could engage with the data. Many stacked icons created a clumping effect that made each place when zoomed out visually hard to read.</p>
     <section class="image-content">
-    <a href="img/raincoast/iconset_2.png" data-lightbox="fex">
-    <img class="full-bleed lazy lazy" src="img/lazy-load.jpg" data-src="img/raincoast/iconset_2.png" alt="new chart image"/></a>
-     <img class="full-bleed lazy lazy" src="img/lazy-load.jpg" data-src="img/raincoast/Capture-clusters.PNG" alt="new chart image"/></a>
+      <a href="img/raincoast/iconset_2.png" data-lightbox="fex">
+        <img class="full-bleed lazy" src="img/lazy-load.jpg" data-src="img/raincoast/iconset_2.png" alt="new icon set"/>
+      </a>
+      <img class="full-bleed lazy" src="img/lazy-load.jpg" data-src="img/raincoast/Capture-clusters.PNG" alt="map clustering"/>
     </section>
-    <p> To solve this I implemented a white border to each icon set in a 36x36 grid as well as a visual culling system so that when zoomed out icons would not overwhelm the map.</p>
+    <p>To solve this I implemented a white border to each icon set in a 36x36 grid as well as a visual culling system so that when zoomed out icons would not overwhelm the map.</p>
     <h2>Overlays</h2>
     <p>Overlays of colours also presented a significant accessibility problem, as different populations merged together a "water color" effect occured where layers became increasingly difficult to distinguish for users even with perfect colour vision. The core problem was contrast: multiple colors even across the entire chroma pallete caused specific conservation units to be obscured.</p>
     <section class="image-content">
-    <a href="img/raincoast/colorset.png" data-lightbox="fex">
-    <img class="full-bleed lazy lazy" src="img/lazy-load.jpg" data-src="img/raincoast/colorset_2.png" alt="new chart image"/></a>
+      <a href="img/raincoast/colorset.png" data-lightbox="fex">
+        <img class="full-bleed lazy" src="img/lazy-load.jpg" data-src="img/raincoast/colorset_2.png" alt="color set overlays"/>
+      </a>
     </section>
     <p>To address the visual stacking problem, we paired hue groupings with pattern overlays so that each data layer maintained a distinct visual identity even when multiple layers shared the same visual space. With that separation in place, we used chroma to carry the environmental hazard data, reserving high-chroma values for active conditions and lower-chroma treatments for background context. The result was a system where every layer remained legible both in isolation and in combination.</p>
-
-    <img class="full-bleed lazy lazy" src="img/lazy-load.jpg" data-src="img/raincoast/Capture-watercolors.PNG" alt="new chart image"/></a>
+    <img class="full-bleed lazy" src="img/lazy-load.jpg" data-src="img/raincoast/Capture-watercolors.PNG" alt="watercolor overlay fix"/>
     <br>
-
-</section>
-<section class = "footer-content">
-   <div class="footer-grid">
-    
-    <a  class="footer-col1" href="Linewalk.html">&larr; Lines for a Walk </a>
-    <a  class=" footer-col2" href="Birdsong.html"> Birdsong &rarr;</a>
-
-</div>
   </section>
+
+  <section class="footer-content">
+    <div class="footer-grid">
+      <a class="footer-col1" href="Linewalk.html">&larr; Lines for a Walk </a>
+      <a class="footer-col2" href="Birdsong.html"> Birdsong &rarr;</a>
+    </div>
+  </section>
+
   <script>
-    initComparisons();
+    if (typeof initComparisons === 'function') {
+      initComparisons();
+    }
+
+    // Scroll-spy for vertical/horizontal stepper menu
+    (function () {
+      const links = Array.from(document.querySelectorAll('.stickynav .t-menu a'));
+      const targets = links
+        .map(link => document.querySelector(link.getAttribute('href')))
+        .filter(Boolean);
+
+      if (!targets.length) return;
+
+      function setActive(activeIndex) {
+        links.forEach((link, idx) => {
+          link.classList.toggle('active', idx === activeIndex);
+          link.classList.toggle('visited', idx < activeIndex);
+        });
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const idx = targets.indexOf(entry.target);
+              if (idx !== -1) setActive(idx);
+            }
+          });
+        },
+        {
+          rootMargin: '-20% 0px -65% 0px',
+          threshold: 0
+        }
+      );
+
+      targets.forEach(t => observer.observe(t));
+
+      links.forEach((link, idx) => {
+        link.addEventListener('click', () => setActive(idx));
+      });
+    })();
+
+    // Show vertical stepper menu only after scrolling past the intro section
+    (function () {
+      const stickyNav = document.querySelector('.stickynav');
+      const introSection = document.querySelector('section.p-intro');
+
+      if (!stickyNav || !introSection) return;
+
+      function updateNavVisibility(introIsVisible) {
+        const pastIntro = introSection.getBoundingClientRect().bottom <= 0;
+        stickyNav.classList.toggle('is-visible', !introIsVisible && pastIntro);
+      }
+
+      const introObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            updateNavVisibility(entry.isIntersecting);
+          });
+        },
+        { threshold: 0 }
+      );
+
+      introObserver.observe(introSection);
+      window.addEventListener('scroll', () => {
+        const rect = introSection.getBoundingClientRect();
+        updateNavVisibility(rect.bottom > 0 && rect.top < window.innerHeight);
+      }, { passive: true });
+    })();
   </script>
   <script src="js/lazyload.js"></script>
   <script src="js/lightbox.js"></script>
   <script src="js/compareit.js"></script>
 </body>
+</html>
+pacificsalmon.html
+Displaying pacificsalmon.html.
