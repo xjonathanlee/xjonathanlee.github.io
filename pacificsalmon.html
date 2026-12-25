@@ -220,7 +220,7 @@
     </div>
   </section>
 
-  <script>
+<script>
     if (typeof initComparisons === 'function') {
       initComparisons();
     }
@@ -270,25 +270,17 @@
 
       if (!stickyNav || !introSection) return;
 
-      function updateNavVisibility(introIsVisible) {
-        const pastIntro = introSection.getBoundingClientRect().bottom <= 0;
-        stickyNav.classList.toggle('is-visible', !introIsVisible && pastIntro);
-      }
-
       const introObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            updateNavVisibility(entry.isIntersecting);
+            const pastIntro = entry.boundingClientRect.bottom <= 0;
+            stickyNav.classList.toggle('is-visible', !entry.isIntersecting && pastIntro);
           });
         },
         { threshold: 0 }
       );
 
       introObserver.observe(introSection);
-      window.addEventListener('scroll', () => {
-        const rect = introSection.getBoundingClientRect();
-        updateNavVisibility(rect.bottom > 0 && rect.top < window.innerHeight);
-      }, { passive: true });
     })();
   </script>
   <script src="js/lazyload.js"></script>
@@ -296,5 +288,3 @@
   <script src="js/compareit.js"></script>
 </body>
 </html>
-pacificsalmon.html
-Displaying pacificsalmon.html.
