@@ -3,7 +3,7 @@
 ::before {
     box-sizing: border-box;
     margin: 0;
-}
+    }
 
 marquee {
     background: yellow;
@@ -1239,8 +1239,8 @@ em {
 
 .image-content {
     max-width: 90rem;
-    margin-left: auto;
-    margin-right: auto;
+    margin-left: 1.5rem;
+    margin-right: 1rem;
 }
 
 .image-content-hero {
