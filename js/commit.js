@@ -1,6 +1,6 @@
-
 (async function loadGitHubActivity() {
   const USERNAME = 'xjonathanlee';
+  const REPO = `${USERNAME}/${USERNAME}.github.io`;
   const prEl = document.getElementById('gh-latest-pr');
   const commentEl = document.getElementById('gh-latest-comment');
 
@@ -25,30 +25,32 @@
   };
 
   try {
-    const res = await fetch(`https://api.github.com/repos/xjonathanlee/xjonathanlee.github.io/events`);
-    if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-    const events = await res.json();
+    const [eventsRes, prSearchRes] = await Promise.all([
+      fetch(`https://api.github.com/users/${USERNAME}/events/public?per_page=100`),
+      fetch(`https://api.github.com/search/issues?q=type:pr+author:${USERNAME}+is:public&sort=created&order=desc&per_page=1`)
+    ]);
 
-    // Most recent Pull Request
-    const prEvent = events.find((e) => e.type === 'PullRequestEvent' && e.payload?.pull_request);
-    if (prEvent) {
-      const pr = prEvent.payload.pull_request;
-      const repo = prEvent.repo.name.replace(`${USERNAME}/`, '');
-      prEl.innerHTML = `<a href="${pr.html_url}" target="_blank" rel="noopener noreferrer">${escapeHTML(truncate(pr.title))}</a> <span class="gh-meta">(${escapeHTML(repo)} · ${timeAgo(prEvent.created_at)})</span>`;
+    const events = eventsRes.ok ? await eventsRes.json() : [];
+    const prSearch = prSearchRes.ok ? await prSearchRes.json() : null;
+
+    // 1. Latest PR (Search API doesn't expire after 90 days)
+    const latestPR = prSearch?.items?.[0];
+    if (latestPR) {
+      const repoName = latestPR.repository_url.split('/').slice(-2).join('/').replace(`${USERNAME}/`, '');
+      prEl.innerHTML = `<a href="${latestPR.html_url}" target="_blank" rel="noopener noreferrer">${escapeHTML(truncate(latestPR.title))}</a> <span class="gh-meta">(${escapeHTML(repoName)} · ${timeAgo(latestPR.created_at)})</span>`;
     } else {
-      // Fallback: most recent Push/Commit if no recent PR exists
-      const pushEvent = events.find((e) => e.type === 'PushEvent' && e.payload?.commits?.length);
-      if (pushEvent) {
-        const commit = pushEvent.payload.commits[pushEvent.payload.commits.length - 1];
-        const repo = pushEvent.repo.name.replace(`${USERNAME}/`, '');
-        const url = `https://github.com/${pushEvent.repo.name}/commit/${commit.sha}`;
-        prEl.innerHTML = `<a href="${url}" target="_blank" rel="noopener noreferrer">${escapeHTML(truncate(commit.message))}</a> <span class="gh-meta">(push to ${escapeHTML(repo)} · ${timeAgo(pushEvent.created_at)})</span>`;
+      // Fallback: latest commit on your GitHub Pages repo (never expires)
+      const commitsRes = await fetch(`https://api.github.com/repos/${REPO}/commits?per_page=1`);
+      const commits = commitsRes.ok ? await commitsRes.json() : [];
+      if (commits[0]) {
+        const c = commits[0];
+        prEl.innerHTML = `<a href="${c.html_url}" target="_blank" rel="noopener noreferrer">${escapeHTML(truncate(c.commit.message))}</a> <span class="gh-meta">(commit · ${timeAgo(c.commit.author.date)})</span>`;
       } else {
         prEl.textContent = 'No recent public pull requests.';
       }
     }
 
-    // Most recent Comment (PR, Issue, or Commit comment)
+    // 2. Latest Comment (from user-wide public events)
     const commentTypes = ['IssueCommentEvent', 'PullRequestReviewCommentEvent', 'CommitCommentEvent'];
     const commentEvent = events.find((e) => commentTypes.includes(e.type) && e.payload?.comment);
     if (commentEvent) {
