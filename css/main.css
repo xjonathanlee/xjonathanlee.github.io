@@ -510,6 +510,52 @@ ul {
     transform: scale(1.1);
 }
 
+/*GH widget*/
+.gh-widget {
+  margin-top: 1.5rem;
+  /* padding: 0.9rem 1.1rem; */
+  /* border: 2px solid #111; */
+  /* background: rgba(0, 0, 0, 0.03); */
+  font-size: 0.78rem;
+  line-height: 1.5;
+  border-radius: 15px;
+  max-width: 620px;
+}
+
+.gh-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.gh-row + .gh-row {
+  margin-top: 0.45rem;
+}
+
+.gh-label {
+  flex-shrink: 0;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 0.68rem;
+  color: #666;
+  min-width: 118px;
+}
+
+.gh-content a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+.gh-content a:hover {
+  border-bottom-color: #111;
+}
+
+.gh-meta {
+  color: #777;
+  font-size: 0.72rem;
+}
+
 /* Mobile / narrow tablet: collapse to sticky horizontal stepper bar */
 @media screen and (max-width: 70rem) {
     .stickynav {
