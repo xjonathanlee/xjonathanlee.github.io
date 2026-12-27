@@ -1,9 +1,14 @@
+:root {
+    --border: rgba(255, 255, 255, 0.2);
+    --accent: #1d6b78;
+}
+
 *,
 ::after,
 ::before {
     box-sizing: border-box;
     margin: 0;
-    }
+}
 
 marquee {
     background: yellow;
@@ -17,12 +22,6 @@ h2 {
 a,
 body {
     color: #231f20;
-    overflow-x: hidden;
-}
-
-br {
-    border: 1px solid blue;
-    margin-bottom: 100px;
 }
 
 blockquote {
@@ -44,6 +43,7 @@ ol {
 body {
     margin: 0;
     font-family: Roboto, sans-serif;
+    overflow-x: clip;
 }
 
 /* Smooth anchor offset for mobile sticky top bar */
@@ -70,11 +70,11 @@ body {
     display: grid;
     grid-template-columns: 1.55fr .45fr;
     filter: opacity(80%);
+    transition: filter 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .card-spacer:hover {
     filter: opacity(100%);
-    transition: cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .cards {
@@ -123,6 +123,7 @@ body {
 
 html {
     scroll-behavior: smooth;
+    overflow-x: clip;
 }
 
 .titleProject,
@@ -200,7 +201,6 @@ ul {
 p,
 ul {
     line-height: 1.8rem;
-    max-width: 40rem;
 }
 
 .backchange {
@@ -343,12 +343,6 @@ ul {
     height: auto;
     overflow: hidden;
     display: block;
-}
-
-.img-comp-img {
-    display: block;
-    width: 100%;
-    height: auto;
 }
 
 .img-comp-slider {
@@ -518,9 +512,15 @@ ul {
 
 /* Mobile / narrow tablet: collapse to sticky horizontal stepper bar */
 @media screen and (max-width: 70rem) {
-
     .stickynav {
-        display: none;
+        position: sticky;
+        top: 0;
+        left: 0;
+        transform: none;
+        padding: 0.65rem 1rem;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(6px);
+        overflow-x: auto;
     }
 
     .t-menu {
@@ -581,8 +581,7 @@ h2 {
     font-size: 1.5rem;
 }
 
-.nav-item,
-h3 {
+.nav-item {
     font-family: helveticaNeueLight;
     font-size: 1rem;
 }
@@ -658,12 +657,6 @@ a:hover {
     color: #828382;
 }
 
-.ac1:hover + .super1 {
-    color: greenyellow;
-    font-size: 40rem;
-    background-color: purple;
-}
-
 .footernotes sub {
     font-size: 1.5rem;
     font-family: PPEditorialRegular;
@@ -702,10 +695,13 @@ em {
     padding-left: 2rem;
 }
 
+.header-proj {
+    transition: opacity 0.2s ease-out;
+    -webkit-transition: opacity 0.2s ease-out;
+}
+
 .header-proj:hover {
     opacity: 60%;
-    transition: 0.2s ease-out;
-    -webkit-transition: 0.2s ease-out;
 }
 
 .footer-nav {
@@ -745,11 +741,11 @@ em {
 
 .footer-col1 {
     text-align: left;
+    transition: transform 0.3s ease;
 }
 
 .footer-col1:hover {
     transform: translateX(-25px);
-    transition: .3s ease;
 }
 
 .footer-col2,
@@ -757,9 +753,12 @@ em {
     text-align: right;
 }
 
+.footer-col2 {
+    transition: transform 0.3s ease;
+}
+
 .footer-col2:hover {
     transform: translateX(25px);
-    transition: .3s ease;
 }
 
 .footernav-item {
@@ -1041,13 +1040,14 @@ em {
 }
 
 .carddecoration {
+    display: block;
     text-decoration: none;
+    transition: transform 0.25s cubic-bezier(0.075, 0.82, 0.165, 1), filter 0.25s ease;
 }
 
 .carddecoration:hover {
     transform: translateX(25px);
     filter: brightness(110%);
-    transition: cubic-bezier(0.075, 0.82, 0.165, 1);
 }
 
 .caption p {
@@ -1098,7 +1098,7 @@ em {
 .notes-grid {
     display: grid;
     width: 100%;
-    grid-template-columns: 2fr;
+    grid-template-columns: 1fr 1fr;
 }
 
 .notes-col1 {
@@ -1239,10 +1239,11 @@ em {
 
 .image-content {
     max-width: 90rem;
-    margin-left: 1.5rem;
-    margin-right: 1rem;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.5rem;
+    padding-right: 1rem;
 }
-
 .image-content-hero {
     max-width: 100rem;
     margin-left: auto;
@@ -1359,7 +1360,7 @@ em {
     }
     .card-spacer {
         display: grid;
-        grid-template-columns: 1.95fr;
+        grid-template-columns: 1fr;
         filter: opacity(80%);
     }
     .sidewrapper, .imgwrapper {
@@ -1462,9 +1463,6 @@ em {
     }
     .indexMenuItem {
         padding-left: 2rem;
-    }
-    .col2 {
-        display: none;
     }
     .main-content {
         padding-left: 1rem;
